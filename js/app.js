@@ -58,6 +58,13 @@ function createPickerPanel(index) {
     result: $('.picker-result', el),
     value: $('.result-value', el),
     spinBtn: $('.spin-btn', el),
+    editBtn: $('.edit-btn', el),
+    editor: $('.editor', el),
+    editorName: $('.editor-name', el),
+    editorItems: $('.editor-items', el),
+    editorInfo: $('.editor-info', el),
+    editing: false,     // true while the quick editor is open
+    editTimer: 0,
     instance: null,     // the active style object
     styleId: null,
     rendered: null,     // the items the style is currently showing
@@ -72,9 +79,11 @@ function createPickerPanel(index) {
   }
 
   p.listSelect.addEventListener('change', () => {
+    if (p.editing) commitEditor(p);
     state.pickers[index].listId = p.listSelect.value;
     p.holdRender = false;
     save();
+    if (p.editing) fillEditorFor(p);
     syncPicker(p);
   });
   p.styleSelect.addEventListener('change', () => {
@@ -88,9 +97,81 @@ function createPickerPanel(index) {
   p.emptyBtn.addEventListener('click', () => {
     const list = listFor(index);
     if (list.items.length) resetList(list);
-    else openLists(list.id);
+    else openEditor(p);
+  });
+
+  // Quick editor
+  p.editBtn.addEventListener('click', () => (p.editing ? closeEditor(p) : openEditor(p)));
+  p.editorItems.addEventListener('input', () => {
+    clearTimeout(p.editTimer);
+    p.editTimer = setTimeout(() => commitEditor(p), 300);
+  });
+  p.editorItems.addEventListener('blur', () => commitEditor(p));
+  p.editorName.addEventListener('input', () => {
+    listFor(index).name = p.editorName.value.trim() || 'Untitled list';
+    save();
+    syncAll();
+  });
+  p.el.querySelector('.editor-done').addEventListener('click', () => closeEditor(p));
+  p.el.querySelector('.editor-new').addEventListener('click', () => {
+    commitEditor(p);
+    const list = store.makeList(`List ${state.lists.length + 1}`);
+    state.lists.push(list);
+    state.pickers[index].listId = list.id;
+    save();
+    fillEditorFor(p);
+    syncAll();
+    p.editorName.select();
+    p.editorName.focus();
   });
   return p;
+}
+
+/* ── Quick editor: edit what a picker says, right in its panel ── */
+
+function openEditor(p) {
+  if (busy) return;
+  p.editing = true;
+  fillEditorFor(p);
+  syncPicker(p);
+  p.editorItems.focus();
+}
+
+function closeEditor(p) {
+  if (!p.editing) return;
+  commitEditor(p);
+  p.editing = false;
+  syncAll();
+  p.editBtn.focus();
+}
+
+function fillEditorFor(p) {
+  const list = listFor(p.index);
+  p.editorName.value = list.name;
+  p.editorItems.value = list.items.join('\n');
+  updateEditorInfoFor(p);
+}
+
+function updateEditorInfoFor(p) {
+  const list = listFor(p.index);
+  const other = pickers.find((q) => q !== p && !q.el.hidden && listFor(q.index) === list);
+  p.editorInfo.textContent = plural(list.items.length, 'item')
+    + (other ? `. Picker ${other.index + 1} uses this list too, so it changes as well.` : '');
+}
+
+/** Saves the editor's text into the list (one item per line). */
+function commitEditor(p) {
+  clearTimeout(p.editTimer);
+  if (!p.editing) return;
+  const list = listFor(p.index);
+  const items = store.parseItems(p.editorItems.value);
+  if (!sameItems(items, list.items)) {
+    list.items = items;
+    list.picked = list.picked.filter((x) => items.includes(x));
+    save();
+    syncAll();
+  }
+  updateEditorInfoFor(p);
 }
 
 /** Brings one picker panel up to date with the saved state. */
@@ -121,8 +202,13 @@ function syncPicker(p) {
   const noItems = list.items.length === 0;
   const allPicked = !noItems && items.length === 0;
   const showEmpty = (noItems || allPicked) && !p.holdRender;
-  p.empty.hidden = !showEmpty;
-  p.stage.hidden = showEmpty;
+  // While editing, the editor takes the picker's place
+  p.editor.hidden = !p.editing;
+  p.editBtn.setAttribute('aria-pressed', String(p.editing));
+  p.editBtn.textContent = p.editing ? '✓ Done' : '✎ Edit';
+  p.el.classList.toggle('is-editing', p.editing);
+  p.empty.hidden = !showEmpty || p.editing;
+  p.stage.hidden = showEmpty || p.editing;
   if (noItems) {
     p.emptyMsg.textContent = 'This list is empty. Add some names, teams or tasks to start spinning.';
     p.emptyBtn.textContent = 'Add items';
@@ -136,7 +222,7 @@ function syncPicker(p) {
     : plural(list.items.length, 'item');
   p.resetBtn.hidden = !(list.removePicked && list.picked.length) || allPicked;
   p.hint.textContent = (!showEmpty && p.instance.hint) || '';
-  p.hint.hidden = !p.hint.textContent;
+  p.hint.hidden = !p.hint.textContent || p.editing;
   p.spinBtn.disabled = busy || showEmpty;
 }
 
@@ -157,7 +243,7 @@ function syncAll() {
   pickers.forEach(syncPicker);
   updatePair();
   renderHistory();
-  for (const b of document.querySelectorAll('.topbar button, .picker select')) b.disabled = busy;
+  for (const b of document.querySelectorAll('.topbar button, .picker select, .edit-btn')) b.disabled = busy;
   $('#spin-both').disabled = busy;
 }
 
@@ -201,7 +287,15 @@ async function spin(indices) {
   sound.unlock();   // must happen during the tap / key press
 
   const active = indices.map((i) => pickers[i]).filter((p) => !p.el.hidden);
-  active.forEach((p) => { p.holdRender = false; syncPicker(p); });
+  // Spinning closes any open editor (its changes are saved first)
+  active.forEach((p) => {
+    if (p.editing) {
+      commitEditor(p);
+      p.editing = false;
+    }
+    p.holdRender = false;
+    syncPicker(p);
+  });
   const ready = active.filter((p) => p.rendered && p.rendered.length);
   if (!ready.length) return;
 
@@ -478,6 +572,7 @@ $('#list-reset').addEventListener('click', () => {
 });
 listsDialog.addEventListener('close', () => {
   commitItems();
+  for (const p of pickers) if (p.editing) fillEditorFor(p);   // the list may have changed
   syncAll();
 });
 

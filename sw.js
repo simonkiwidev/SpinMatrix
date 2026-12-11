@@ -5,7 +5,7 @@
  * background. Bump CACHE_VERSION whenever any of these files change, so
  * installed copies pick up the new version on their next launch.
  */
-const CACHE_VERSION = 'spin-matrix-v3';
+const CACHE_VERSION = 'spin-matrix-v4';
 
 const APP_SHELL = [
   './',

@@ -73,8 +73,25 @@
           <span>Style</span>
           <select class="style-select"></select>
         </label>
+        <button type="button" class="btn edit-btn" aria-pressed="false">✎ Edit</button>
       </div>
       <div class="stage" title="Tap to spin"></div>
+      <!-- Quick editor: change what this picker says without leaving the page -->
+      <div class="editor" hidden>
+        <label class="field">
+          <span>List name</span>
+          <input type="text" class="editor-name" maxlength="60" autocomplete="off">
+        </label>
+        <label class="field editor-items-field">
+          <span>What it says: one item per line</span>
+          <textarea class="editor-items" spellcheck="false"></textarea>
+        </label>
+        <p class="muted small editor-info"></p>
+        <div class="row editor-actions">
+          <button type="button" class="btn editor-new">New blank list</button>
+          <button type="button" class="btn btn-done editor-done">✓ Done</button>
+        </div>
+      </div>
       <div class="empty" hidden>
         <p class="empty-msg"></p>
         <button type="button" class="btn empty-btn"></button>

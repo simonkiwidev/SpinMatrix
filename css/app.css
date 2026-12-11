@@ -248,6 +248,26 @@ body.is-spinning .stage { cursor: progress; }
 }
 .picker-result.is-ticking .result-value { opacity: .75; }
 
+/* ── Quick editor (inside a picker) ────────────────────────── */
+.edit-btn { flex: none; }
+.edit-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.editor {
+  width: min(100%, var(--wheel-size));
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+}
+.editor-items {
+  /* about the height of the wheel it replaces */
+  min-height: calc(var(--wheel-size) * 0.55);
+  font-size: 1.15rem;
+}
+.editor-info { margin: 0; }
+.editor-actions { justify-content: space-between; }
+.editor-done { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-ink); }
+/* Spin is hidden while editing; the Done button returns to the picker */
+.picker.is-editing .picker-foot, .picker.is-editing .picker-meta { display: none; }
+
 /* ── Wheel style ───────────────────────────────────────────── */
 .wheel { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size; }
 /* The disc clips the rotating canvas: a turned square's corners would
