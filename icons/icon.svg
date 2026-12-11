@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Spin Matrix icon: an 8-segment wheel with alternating light/dark
+       segments (readable without colour) and a pointer at the top. -->
+  <rect width="512" height="512" rx="96" fill="#111827"/>
+  <g transform="translate(256 272)">
+    <circle r="196" fill="#F9FAFB"/>
+    <g stroke="#111827" stroke-width="8" stroke-linejoin="round">
+      <path d="M0 0 L0 -184 A184 184 0 0 1 130.1 -130.1 Z" fill="#FACC15"/>
+      <path d="M0 0 L130.1 -130.1 A184 184 0 0 1 184 0 Z" fill="#1E3A8A"/>
+      <path d="M0 0 L184 0 A184 184 0 0 1 130.1 130.1 Z" fill="#F97316"/>
+      <path d="M0 0 L130.1 130.1 A184 184 0 0 1 0 184 Z" fill="#475569"/>
+      <path d="M0 0 L0 184 A184 184 0 0 1 -130.1 130.1 Z" fill="#FACC15"/>
+      <path d="M0 0 L-130.1 130.1 A184 184 0 0 1 -184 0 Z" fill="#1E3A8A"/>
+      <path d="M0 0 L-184 0 A184 184 0 0 1 -130.1 -130.1 Z" fill="#F97316"/>
+      <path d="M0 0 L-130.1 -130.1 A184 184 0 0 1 0 -184 Z" fill="#475569"/>
+    </g>
+    <circle r="44" fill="#F9FAFB" stroke="#111827" stroke-width="10"/>
+  </g>
+  <!-- pointer -->
+  <path d="M256 118 L222 52 H290 Z" fill="#F9FAFB" stroke="#111827" stroke-width="10" stroke-linejoin="round"/>
+</svg>

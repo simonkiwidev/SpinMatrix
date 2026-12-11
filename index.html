@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Spin Matrix</title>
+  <meta name="description" content="A random picker for PE lessons: wheel, roller, cards and lucky dip.">
+  <meta name="theme-color" content="#111827">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Spin Matrix">
+  <style>
+    :root { color-scheme: light dark; --bg:#F3F4F6; --fg:#111827; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0B1120; --fg:#F9FAFB; } }
+    html, body { height:100%; margin:0; }
+    body {
+      display:grid; place-items:center; text-align:center;
+      background:var(--bg); color:var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    img { width:min(40vw, 220px); height:auto; }
+    h1 { font-size:clamp(2rem, 6vw, 4rem); margin:.4em 0 .1em; letter-spacing:.02em; }
+    p { font-size:1.2rem; opacity:.8; margin:.3em; }
+    code { font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="icons/icon.svg" alt="">
+    <h1>Spin Matrix</h1>
+    <p>Placeholder page: the deploy is working.</p>
+    <p><code id="ver"></code></p>
+  </main>
+  <script>
+    // Placeholder: shows the service worker cache version so you can
+    // confirm which build is live.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(() => {
+        document.getElementById('ver').textContent = 'Offline ready';
+      }).catch(() => {});
+    }
+  </script>
+</body>
+</html>

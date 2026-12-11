@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Maskable variant: full-bleed background, artwork kept inside the
+       central safe zone (80%) so Android can crop it to any shape. -->
+  <rect width="512" height="512" fill="#111827"/>
+  <g transform="translate(256 268) scale(0.72)">
+    <circle r="196" fill="#F9FAFB"/>
+    <g stroke="#111827" stroke-width="8" stroke-linejoin="round">
+      <path d="M0 0 L0 -184 A184 184 0 0 1 130.1 -130.1 Z" fill="#FACC15"/>
+      <path d="M0 0 L130.1 -130.1 A184 184 0 0 1 184 0 Z" fill="#1E3A8A"/>
+      <path d="M0 0 L184 0 A184 184 0 0 1 130.1 130.1 Z" fill="#F97316"/>
+      <path d="M0 0 L130.1 130.1 A184 184 0 0 1 0 184 Z" fill="#475569"/>
+      <path d="M0 0 L0 184 A184 184 0 0 1 -130.1 130.1 Z" fill="#FACC15"/>
+      <path d="M0 0 L-130.1 130.1 A184 184 0 0 1 -184 0 Z" fill="#1E3A8A"/>
+      <path d="M0 0 L-184 0 A184 184 0 0 1 -130.1 -130.1 Z" fill="#F97316"/>
+      <path d="M0 0 L-130.1 -130.1 A184 184 0 0 1 0 -184 Z" fill="#475569"/>
+    </g>
+    <circle r="44" fill="#F9FAFB" stroke="#111827" stroke-width="10"/>
+    <path d="M0 -213 L-34 -279 H34 Z" fill="#F9FAFB" stroke="#111827" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+</svg>

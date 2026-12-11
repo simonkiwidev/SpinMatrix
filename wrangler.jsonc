@@ -1,0 +1,11 @@
+// Cloudflare Worker config: serves this folder as static files.
+// No Worker script and no build step. Files listed in .assetsignore are not uploaded.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spin-matrix",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "single-page-application"
+  }
+}
