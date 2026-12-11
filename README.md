@@ -17,7 +17,7 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | `js/app.js` | Main controller: pickers, spinning, results, history, lists, settings |
 | `js/store.js` | Saved data (localStorage) and list helpers |
 | `js/random.js` | Fair random picks with `crypto.getRandomValues` |
-| `js/styles/` | Picker styles. Each exports `render(items)` and `spin(index, durationMs)`; see `wheel.js`. Register new ones in `styles/index.js` |
+| `js/styles/` | Picker styles: `wheel.js`, `roller.js`, `cards.js`, `dip.js` (lucky dip), plus `shared.js` helpers. Each exports `render(items)` and `spin(index, durationMs)`; see the notes at the top of `wheel.js`. Register new ones in `styles/index.js` |
 | `js/sound.js`, `js/confetti.js` | Optional tick/ding sounds and the confetti burst |
 | `manifest.json` | PWA install settings |
 | `sw.js` | Service worker for offline use (bump `CACHE_VERSION` on every release) |

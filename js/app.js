@@ -185,9 +185,10 @@ function pickDuration() {
   return (lo + randomFloat() * (hi - lo)) * 1000;
 }
 
+/** Called by a style as each item passes the pointer (null = no name yet, e.g. cards shuffling). */
 function onTick(p, item) {
   if (!busy) return;
-  p.value.textContent = item;
+  p.value.textContent = item == null ? '…' : item;
   sound.tick();
 }
 
@@ -485,19 +486,27 @@ listsDialog.addEventListener('close', () => {
  * ════════════════════════════════════════════════════════════════════ */
 
 const settingsDialog = $('#settings-dialog');
-const fmt = (s) => `${Number(s).toFixed(s % 1 ? 1 : 0)} s`;
+
+/** Rounds to a tenth of a second and keeps it within 1 to 10 s. */
+const tidySeconds = (v) =>
+  Math.min(store.MAX_SECONDS, Math.max(store.MIN_SECONDS, Math.round(v * 10) / 10));
+const showSeconds = (v) => String(Math.round(v * 10) / 10);
+
+// Each spin time has a slider (the main control, in half-second steps) and a
+// number box for an exact time to a tenth of a second.
+const TIME_KEYS = ['seconds', 'min', 'max'];
 
 function fillSettings() {
   const s = state.spin;
-  $('#spin-seconds').value = s.seconds;
-  $('#spin-seconds-out').textContent = fmt(s.seconds);
+  for (const key of TIME_KEYS) {
+    $(`#spin-${key}`).value = s[key];   // the slider shows the nearest half second
+    const num = $(`#spin-${key}-num`);
+    if (document.activeElement !== num) num.value = showSeconds(s[key]);   // don't fight typing
+  }
   $('#spin-random').checked = s.random;
-  $('#spin-min').value = s.min;
-  $('#spin-max').value = s.max;
-  $('#spin-min-out').textContent = fmt(s.min);
-  $('#spin-max-out').textContent = fmt(s.max);
   $('#random-range').hidden = !s.random;
   $('#spin-seconds').disabled = s.random;
+  $('#spin-seconds-num').disabled = s.random;
   for (const b of document.querySelectorAll('[data-seconds]')) {
     b.disabled = s.random;
     b.setAttribute('aria-pressed', String(Number(b.dataset.seconds) === s.seconds));
@@ -509,8 +518,13 @@ function fillSettings() {
   }
 }
 
-function setSpin(changes) {
-  Object.assign(state.spin, changes);
+/** Sets one spin time, keeping shortest <= longest by nudging the other one. */
+function setTime(key, value) {
+  const v = tidySeconds(value);
+  const s = state.spin;
+  s[key] = v;
+  if (key === 'min' && s.max < v) s.max = v;
+  if (key === 'max' && s.min > v) s.min = v;
   save();
   fillSettings();
 }
@@ -519,19 +533,31 @@ $('#open-settings').addEventListener('click', () => {
   fillSettings();
   settingsDialog.showModal();
 });
-$('#spin-seconds').addEventListener('input', (e) => setSpin({ seconds: Number(e.target.value) }));
-for (const b of document.querySelectorAll('[data-seconds]')) {
-  b.addEventListener('click', () => setSpin({ seconds: Number(b.dataset.seconds) }));
+for (const key of TIME_KEYS) {
+  const slider = $(`#spin-${key}`);
+  const num = $(`#spin-${key}-num`);
+  slider.addEventListener('input', () => setTime(key, Number(slider.value)));
+  // While typing: use the number as soon as it's a valid time.
+  num.addEventListener('input', () => {
+    const v = parseFloat(num.value.replace(',', '.'));
+    if (Number.isFinite(v) && v >= store.MIN_SECONDS && v <= store.MAX_SECONDS) setTime(key, v);
+  });
+  // When done (Enter, tap away): tidy it up, or put back the last good value.
+  num.addEventListener('change', () => {
+    const v = parseFloat(num.value.replace(',', '.'));
+    if (Number.isFinite(v)) setTime(key, v);
+    num.value = showSeconds(state.spin[key]);
+  });
+  num.addEventListener('blur', () => { num.value = showSeconds(state.spin[key]); });
+  num.addEventListener('keydown', (e) => { if (e.key === 'Enter') num.blur(); });
 }
-$('#spin-random').addEventListener('change', (e) => setSpin({ random: e.target.checked }));
-// Keep shortest <= longest by nudging the other slider.
-$('#spin-min').addEventListener('input', (e) => {
-  const min = Number(e.target.value);
-  setSpin({ min, max: Math.max(min, state.spin.max) });
-});
-$('#spin-max').addEventListener('input', (e) => {
-  const max = Number(e.target.value);
-  setSpin({ max, min: Math.min(max, state.spin.min) });
+for (const b of document.querySelectorAll('[data-seconds]')) {
+  b.addEventListener('click', () => setTime('seconds', Number(b.dataset.seconds)));
+}
+$('#spin-random').addEventListener('change', (e) => {
+  state.spin.random = e.target.checked;
+  save();
+  fillSettings();
 });
 $('#opt-celebrate').addEventListener('change', (e) => {
   state.celebrate = e.target.checked;

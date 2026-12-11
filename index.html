@@ -148,10 +148,18 @@
     <div class="sheet-body">
       <fieldset>
         <legend>Spin time</legend>
-        <label class="field">
-          <span>Length: <output id="spin-seconds-out"></output></span>
+        <div class="time-field">
+          <div class="time-head">
+            <label for="spin-seconds">Length</label>
+            <span class="num-wrap">
+              <input type="number" class="num" id="spin-seconds-num" min="1" max="10" step="0.1"
+                     inputmode="decimal" aria-label="Length in seconds, to a tenth">
+              <span aria-hidden="true">s</span>
+            </span>
+          </div>
           <input type="range" id="spin-seconds" min="1" max="10" step="0.5">
-        </label>
+        </div>
+        <p class="muted small">Drag the slider, or type an exact time (1 to 10 seconds, e.g. 3.7).</p>
         <div class="row presets" role="group" aria-label="Spin time presets">
           <button type="button" class="btn btn-small" data-seconds="2">2 s</button>
           <button type="button" class="btn btn-small" data-seconds="4">4 s</button>
@@ -163,14 +171,28 @@
           <span>Random length for suspense</span>
         </label>
         <div class="random-range" id="random-range">
-          <label class="field">
-            <span>Shortest: <output id="spin-min-out"></output></span>
-            <input type="range" id="spin-min" min="1" max="10" step="0.5">
-          </label>
-          <label class="field">
-            <span>Longest: <output id="spin-max-out"></output></span>
-            <input type="range" id="spin-max" min="1" max="10" step="0.5">
-          </label>
+          <div class="time-field">
+          <div class="time-head">
+            <label for="spin-min">Shortest</label>
+            <span class="num-wrap">
+              <input type="number" class="num" id="spin-min-num" min="1" max="10" step="0.1"
+                     inputmode="decimal" aria-label="Shortest in seconds, to a tenth">
+              <span aria-hidden="true">s</span>
+            </span>
+          </div>
+          <input type="range" id="spin-min" min="1" max="10" step="0.5">
+        </div>
+          <div class="time-field">
+          <div class="time-head">
+            <label for="spin-max">Longest</label>
+            <span class="num-wrap">
+              <input type="number" class="num" id="spin-max-num" min="1" max="10" step="0.1"
+                     inputmode="decimal" aria-label="Longest in seconds, to a tenth">
+              <span aria-hidden="true">s</span>
+            </span>
+          </div>
+          <input type="range" id="spin-max" min="1" max="10" step="0.5">
+        </div>
         </div>
       </fieldset>
       <fieldset>

@@ -61,7 +61,7 @@ function defaults() {
 
 const clampSec = (v, d) => {
   const n = Number(v);
-  return Number.isFinite(n) ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) : d;
+  return Number.isFinite(n) ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, Math.round(n * 10) / 10)) : d;
 };
 
 /** Repairs anything missing or malformed so the app never starts broken. */

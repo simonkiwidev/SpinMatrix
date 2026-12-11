@@ -24,36 +24,11 @@
  * sit between two light ones, so it gets a mid tone plus stripes.
  */
 import { randomFloat } from '../random.js';
+import {
+  TAU, INK, mod, easeOut, bandColours, drawStripes, fitCanvasText
+} from './shared.js';
 
-const TAU = Math.PI * 2;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const LIGHT = ['#FACC15', '#F1F5F9', '#FDBA74', '#7DD3FC', '#BEF264'];
-const DARK = ['#1E3A8A', '#334155', '#6D28D9', '#065F46', '#9A3412'];
-const INK = '#0F172A';
 const LONG_LIST = 40;
-
-const mod = (a, n) => ((a % n) + n) % n;
-// Ease-out (quartic): fast start, long gentle slow-down for suspense.
-const ease = (t) => 1 - Math.pow(1 - t, 4);
-
-function segmentColours(i, n) {
-  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: '#64748B', fg: '#FFFFFF', striped: true };
-  return i % 2 === 0
-    ? { bg: LIGHT[(i / 2) % LIGHT.length], fg: INK }
-    : { bg: DARK[((i - 1) / 2) % DARK.length], fg: '#FFFFFF' };
-}
-
-/** Shortens text with an ellipsis so it fits in maxWidth. */
-function truncate(g, text, maxWidth) {
-  let lo = 0;
-  let hi = text.length;
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2);
-    if (g.measureText(text.slice(0, mid).trimEnd() + '…').width <= maxWidth) lo = mid;
-    else hi = mid - 1;
-  }
-  return text.slice(0, lo).trimEnd() + '…';
-}
 
 export function createWheel(host, { onTick } = {}) {
   const root = document.createElement('div');
@@ -93,7 +68,7 @@ export function createWheel(host, { onTick } = {}) {
   function render(next) {
     items = next.slice();
     api.hint = items.length > LONG_LIST
-      ? 'Long list: names are small. The Roller (coming soon) suits long lists.'
+      ? 'Long list: names are small here. Try the Roller style.'
       : null;
     canvas.setAttribute('aria-label', items.length
       ? `Wheel with ${items.length} item${items.length === 1 ? '' : 's'}`
@@ -131,7 +106,7 @@ export function createWheel(host, { onTick } = {}) {
     const seg = TAU / n;
     for (let i = 0; i < n; i++) {
       const a0 = -Math.PI / 2 + i * seg;
-      const col = segmentColours(i, n);
+      const col = bandColours(i, n);
       g.beginPath();
       g.moveTo(0, 0);
       g.arc(0, 0, rr, a0, a0 + seg);
@@ -141,15 +116,7 @@ export function createWheel(host, { onTick } = {}) {
       if (col.striped) {
         g.save();
         g.clip();
-        g.strokeStyle = 'rgba(255,255,255,0.28)';
-        g.lineWidth = size * 0.012;
-        g.beginPath();
-        const step = size * 0.04;
-        for (let k = -2 * rr; k < 2 * rr; k += step) {
-          g.moveTo(k - rr, -rr);
-          g.lineTo(k + rr, rr);
-        }
-        g.stroke();
+        drawStripes(g, size, rr);
         g.restore();
       }
     }
@@ -189,22 +156,13 @@ export function createWheel(host, { onTick } = {}) {
       font = Math.min(size * 0.06, chord * 0.62);
     }
     if (font < 6 * dpr) return;   // hundreds of items: too thin to label
-    const minFont = Math.min(font, 11 * dpr);
 
     g.textBaseline = 'middle';
     for (let i = 0; i < n; i++) {
       const label = items[i];
-      const col = segmentColours(i, n);
+      const col = bandColours(i, n);
       g.save();
-      let f = font;
-      g.font = `700 ${f}px ${FONT}`;
-      let w = g.measureText(label).width;
-      if (w > maxLen) {                       // shrink long names to fit...
-        f = Math.max(minFont, f * (maxLen / w) * 0.96);   // small margin: text width isn't perfectly linear
-        g.font = `700 ${f}px ${FONT}`;
-        w = g.measureText(label).width;
-      }
-      const text = w > maxLen ? truncate(g, label, maxLen) : label;   // ...then truncate
+      const text = fitCanvasText(g, label, maxLen, font, 11 * dpr);   // shrink, then truncate
       g.fillStyle = col.fg;
       if (n === 1) {
         g.textAlign = 'center';
@@ -248,7 +206,7 @@ export function createWheel(host, { onTick } = {}) {
 
       const frame = (now) => {
         const t = Math.min(1, (now - t0) / durationMs);
-        rot = start + (end - start) * ease(t);
+        rot = start + (end - start) * easeOut(t);
         apply();
         const idx = indexAt(rot);
         if (idx !== last) {
