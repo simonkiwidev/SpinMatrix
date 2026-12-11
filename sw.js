@@ -5,12 +5,19 @@
  * background. Bump CACHE_VERSION whenever any of these files change, so
  * installed copies pick up the new version on their next launch.
  */
-const CACHE_VERSION = 'spin-matrix-v1';
+const CACHE_VERSION = 'spin-matrix-v2';
 
 const APP_SHELL = [
   './',
-  'index.html',
   'manifest.json',
+  'css/app.css',
+  'js/app.js',
+  'js/store.js',
+  'js/random.js',
+  'js/sound.js',
+  'js/confetti.js',
+  'js/styles/index.js',
+  'js/styles/wheel.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -22,7 +29,10 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_VERSION).then((cache) =>
+      // 'reload' skips the browser's HTTP cache so a new version gets fresh files
+      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' })))
+    )
   );
   self.skipWaiting();
 });

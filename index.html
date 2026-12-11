@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Spin Matrix</title>
-  <meta name="description" content="A random picker for PE lessons: wheel, roller, cards and lucky dip.">
-  <meta name="theme-color" content="#111827">
+  <meta name="description" content="A random picker for PE lessons: enter a list, spin, and it picks one.">
+  <meta name="theme-color" content="#0B1120">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -14,36 +14,185 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Spin Matrix">
-  <style>
-    :root { color-scheme: light dark; --bg:#F3F4F6; --fg:#111827; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#0B1120; --fg:#F9FAFB; } }
-    html, body { height:100%; margin:0; }
-    body {
-      display:grid; place-items:center; text-align:center;
-      background:var(--bg); color:var(--fg);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    img { width:min(40vw, 220px); height:auto; }
-    h1 { font-size:clamp(2rem, 6vw, 4rem); margin:.4em 0 .1em; letter-spacing:.02em; }
-    p { font-size:1.2rem; opacity:.8; margin:.3em; }
-    code { font-size:.9rem; }
-  </style>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <!-- ── Top bar ─────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="40" height="40">
+      <h1>Spin Matrix</h1>
+    </div>
+    <div class="topbar-actions">
+      <div class="seg-toggle" role="group" aria-label="Number of pickers">
+        <button type="button" data-count="1">1 picker</button>
+        <button type="button" data-count="2">2 pickers</button>
+      </div>
+      <button type="button" class="btn" id="open-lists">Lists</button>
+      <button type="button" class="btn" id="open-settings">Settings</button>
+    </div>
+  </header>
+
   <main>
-    <img src="icons/icon.svg" alt="">
-    <h1>Spin Matrix</h1>
-    <p>Placeholder page: the deploy is working.</p>
-    <p><code id="ver"></code></p>
+    <!-- Picker panels are created from the template below by js/app.js -->
+    <div id="pickers" class="pickers"></div>
+
+    <!-- Shown with 2 pickers: spin both together and see the pair -->
+    <div class="both-bar" id="both-bar" hidden>
+      <p class="pair" aria-live="polite">
+        <span class="pair-item" id="pair-a">–</span>
+        <span class="pair-arrow" aria-hidden="true">→</span>
+        <span class="visually-hidden">with</span>
+        <span class="pair-item" id="pair-b">–</span>
+      </p>
+      <button type="button" class="btn btn-spin btn-both" id="spin-both">Spin both</button>
+    </div>
+
+    <!-- History of picks this session -->
+    <section class="history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title">Recent picks</h2>
+        <button type="button" class="btn btn-small" id="clear-history">Clear</button>
+      </div>
+      <p class="muted" id="history-empty">No picks yet. Tap Spin, tap the wheel or press the space bar.</p>
+      <ol class="history-list" id="history-list"></ol>
+    </section>
   </main>
-  <script>
-    // Placeholder: shows the service worker cache version so you can
-    // confirm which build is live.
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then(() => {
-        document.getElementById('ver').textContent = 'Offline ready';
-      }).catch(() => {});
-    }
-  </script>
+
+  <!-- ── Picker panel template ──────────────────────────────── -->
+  <template id="picker-tpl">
+    <section class="picker">
+      <div class="picker-head">
+        <span class="picker-num" aria-hidden="true"></span>
+        <label class="field">
+          <span>List</span>
+          <select class="list-select"></select>
+        </label>
+        <label class="field">
+          <span>Style</span>
+          <select class="style-select"></select>
+        </label>
+      </div>
+      <div class="stage" title="Tap to spin"></div>
+      <div class="empty" hidden>
+        <p class="empty-msg"></p>
+        <button type="button" class="btn empty-btn"></button>
+      </div>
+      <p class="picker-meta">
+        <span class="count"></span>
+        <button type="button" class="btn btn-small reset-btn" hidden>Reset list</button>
+      </p>
+      <p class="picker-hint muted" hidden></p>
+      <div class="picker-foot">
+        <div class="picker-result" aria-live="polite">
+          <span class="result-label">Picked</span>
+          <strong class="result-value">–</strong>
+        </div>
+        <button type="button" class="btn btn-spin spin-btn">Spin</button>
+      </div>
+    </section>
+  </template>
+
+  <!-- ── Big result display ─────────────────────────────────── -->
+  <div class="overlay" id="result-overlay" hidden>
+    <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <p class="result-kicker" id="result-title">Result</p>
+      <div class="result-body" id="result-body"></div>
+      <button type="button" class="btn btn-done" id="result-close">Done</button>
+    </div>
+  </div>
+
+  <!-- ── Lists editor ───────────────────────────────────────── -->
+  <dialog class="sheet" id="lists-dialog" aria-labelledby="lists-title">
+    <div class="sheet-head">
+      <h2 id="lists-title">Lists</h2>
+      <button type="button" class="btn" data-close>Done</button>
+    </div>
+    <div class="sheet-body">
+      <label class="field">
+        <span>Choose a list to edit</span>
+        <select id="edit-list-select"></select>
+      </label>
+      <div class="row">
+        <button type="button" class="btn" id="list-new">New list</button>
+        <button type="button" class="btn" id="list-dup">Duplicate</button>
+        <button type="button" class="btn btn-danger" id="list-delete">Delete</button>
+      </div>
+      <label class="field">
+        <span>List name</span>
+        <input type="text" id="list-name" maxlength="60" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Items: type or paste, one per line</span>
+        <textarea id="list-items" rows="10" spellcheck="false"></textarea>
+      </label>
+      <p class="muted" id="list-count"></p>
+      <label class="check">
+        <input type="checkbox" id="list-remove">
+        <span>Remove each picked item, so everyone gets a turn</span>
+      </label>
+      <div class="row" id="list-reset-row">
+        <span id="list-picked-info" class="muted"></span>
+        <button type="button" class="btn" id="list-reset">Reset list</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ── Settings ───────────────────────────────────────────── -->
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" class="btn" data-close>Done</button>
+    </div>
+    <div class="sheet-body">
+      <fieldset>
+        <legend>Spin time</legend>
+        <label class="field">
+          <span>Length: <output id="spin-seconds-out"></output></span>
+          <input type="range" id="spin-seconds" min="1" max="10" step="0.5">
+        </label>
+        <div class="row presets" role="group" aria-label="Spin time presets">
+          <button type="button" class="btn btn-small" data-seconds="2">2 s</button>
+          <button type="button" class="btn btn-small" data-seconds="4">4 s</button>
+          <button type="button" class="btn btn-small" data-seconds="6">6 s</button>
+          <button type="button" class="btn btn-small" data-seconds="10">10 s</button>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="spin-random">
+          <span>Random length for suspense</span>
+        </label>
+        <div class="random-range" id="random-range">
+          <label class="field">
+            <span>Shortest: <output id="spin-min-out"></output></span>
+            <input type="range" id="spin-min" min="1" max="10" step="0.5">
+          </label>
+          <label class="field">
+            <span>Longest: <output id="spin-max-out"></output></span>
+            <input type="range" id="spin-max" min="1" max="10" step="0.5">
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Result</legend>
+        <label class="check">
+          <input type="checkbox" id="opt-celebrate">
+          <span>Celebration (confetti) when a spin stops</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="opt-sound">
+          <span>Sound (tick while spinning, ding at the end)</span>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="seg-toggle" role="group" aria-label="Theme" id="theme-toggle">
+          <button type="button" data-theme="auto">Auto</button>
+          <button type="button" data-theme="light">Light</button>
+          <button type="button" data-theme="dark">Dark</button>
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
 </body>
 </html>

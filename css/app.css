@@ -1,0 +1,434 @@
+/*
+ * Spin Matrix styles.
+ * Bold, high-contrast and sporty so it reads from across a gym. Light and
+ * dark themes use the same structure; only the colour variables change.
+ */
+
+/* ── Theme colours ─────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --bg: #EEF2F7;
+  --surface: #FFFFFF;
+  --surface-2: #E2E8F0;
+  --text: #0F172A;
+  --muted: #475569;
+  --border: #94A3B8;
+  --accent: #FACC15;          /* sporty yellow, always with dark text */
+  --accent-ink: #0F172A;
+  --danger: #B91C1C;
+  --focus: #2563EB;
+  --shadow: 0 6px 24px rgba(15, 23, 42, .12);
+  --radius: 16px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B1120;
+  --surface: #131C31;
+  --surface-2: #1E293B;
+  --text: #F8FAFC;
+  --muted: #A8B6CC;
+  --border: #475569;
+  --danger: #F87171;
+  --focus: #60A5FA;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0B1120;
+    --surface: #131C31;
+    --surface-2: #1E293B;
+    --text: #F8FAFC;
+    --muted: #A8B6CC;
+    --border: #475569;
+    --danger: #F87171;
+    --focus: #60A5FA;
+    --shadow: 0 6px 24px rgba(0, 0, 0, .4);
+  }
+}
+
+/* ── Base ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+/* Leave room for the pinned Spin both bar when scrolling to something */
+html:has(body.two-pickers) { scroll-padding-bottom: 10rem; }
+body.two-pickers main { padding-bottom: 1rem; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.05rem;
+  line-height: 1.4;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+h1, h2 { margin: 0; line-height: 1.1; }
+.muted { color: var(--muted); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* ── Buttons and form controls (big touch targets for iPad) ─── */
+button, select, input, textarea { font: inherit; color: inherit; }
+.btn, .seg-toggle button {
+  min-height: 48px;
+  padding: .5em 1.1em;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn:hover:not(:disabled) { border-color: var(--text); }
+.btn:disabled, .seg-toggle button:disabled { opacity: .45; cursor: not-allowed; }
+.btn-small { min-height: 40px; padding: .3em .9em; font-size: .95rem; }
+.btn-danger { color: var(--danger); }
+.btn-spin {
+  min-height: 68px;
+  padding: .4em 1.6em;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 3px solid var(--accent-ink);
+  border-radius: 999px;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--accent-ink);
+}
+.btn-spin:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-ink); }
+:root[data-theme="dark"] .btn-spin { border-color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-spin { border-color: #FFFFFF; } }
+
+.seg-toggle { display: inline-flex; }
+.seg-toggle button { border-radius: 0; margin-left: -2px; }
+.seg-toggle button:first-child { border-radius: 12px 0 0 12px; margin-left: 0; }
+.seg-toggle button:last-child { border-radius: 0 12px 12px 0; }
+/* Selected state uses a fill AND a tick mark, so it doesn't rely on colour */
+.seg-toggle button[aria-pressed="true"], .presets button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  position: relative;
+  z-index: 1;
+}
+.seg-toggle button[aria-pressed="true"]::before, .presets button[aria-pressed="true"]::before { content: "✓ "; }
+
+.field { display: flex; flex-direction: column; gap: .3em; font-weight: 700; }
+.field > span { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+select, input[type="text"], textarea {
+  min-height: 48px;
+  padding: .5em .7em;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+textarea { min-height: min(12em, 35vh); resize: vertical; line-height: 1.5; font-weight: 500; }
+input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--text); }
+.check { display: flex; align-items: center; gap: .7em; min-height: 48px; font-weight: 600; cursor: pointer; }
+.check input { width: 1.5em; height: 1.5em; flex: none; accent-color: var(--text); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; }
+
+/* ── Top bar ───────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding: .75rem clamp(.75rem, 2vw, 1.5rem);
+}
+.brand { display: flex; align-items: center; gap: .6rem; }
+.brand h1 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 900; letter-spacing: .01em; text-transform: uppercase; }
+.topbar-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* ── Pickers ───────────────────────────────────────────────── */
+main { padding: 0 clamp(.5rem, 2vw, 1.5rem) 2rem; overflow-x: clip; }
+.pickers { display: grid; gap: clamp(.75rem, 2vw, 1.5rem); grid-template-columns: 1fr; }
+@media (min-width: 760px) {
+  .two-pickers .pickers { grid-template-columns: 1fr 1fr; }
+}
+
+.picker {
+  /* Wheel fits the screen height so the Spin buttons stay in view */
+  --wheel-size: clamp(260px, calc(100vh - 400px), 760px);
+  --wheel-size: clamp(260px, calc(100dvh - 400px), 760px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .7rem;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.two-pickers .picker {
+  --wheel-size: clamp(240px, calc(100vh - 430px), 600px);
+  --wheel-size: clamp(240px, calc(100dvh - 430px), 600px);
+}
+/* Phones (stacked): the width limits the wheel, not the height */
+@media (max-width: 759px) {
+  .picker, .two-pickers .picker { --wheel-size: 600px; }
+}
+
+.picker-foot { display: flex; flex-direction: column; align-items: center; gap: .7rem; width: 100%; }
+/* With two pickers: result on the left, Spin on the right, to save height */
+.two-pickers .picker-foot { flex-direction: row; justify-content: space-between; gap: 1rem; }
+.two-pickers .picker-result { flex: 1; min-width: 0; align-items: flex-start; text-align: left; min-height: 0; }
+.two-pickers .picker-foot .spin-btn { flex: none; }
+
+.picker-head { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; width: 100%; }
+.picker-head .field { flex: 1 1 10rem; min-width: 0; }
+.picker-num {
+  display: none;
+  flex: none;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 1.5rem;
+  font-weight: 900;
+  place-items: center;
+}
+.two-pickers .picker-num { display: grid; }
+
+.stage {
+  width: min(100%, var(--wheel-size));
+  padding-top: 3%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+body.is-spinning .stage { cursor: progress; }
+
+.empty {
+  width: min(100%, var(--wheel-size));
+  aspect-ratio: 1.6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 3px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.empty-msg { margin: 0; font-size: 1.3rem; font-weight: 700; }
+
+.picker-meta { display: flex; align-items: center; gap: .75rem; margin: 0; font-weight: 700; color: var(--muted); }
+.picker-hint { margin: 0; text-align: center; font-size: .95rem; max-width: 40ch; }
+
+.picker-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 4.2rem;
+  max-width: 100%;
+  text-align: center;
+}
+.result-label { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.result-value {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-result.is-ticking .result-value { opacity: .75; }
+
+/* ── Wheel style ───────────────────────────────────────────── */
+.wheel { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size; }
+/* The disc clips the rotating canvas: a turned square's corners would
+   otherwise stick out and make the page scroll sideways on phones. */
+.wheel-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  /* outer ring in the theme's border colour keeps the rim visible on dark backgrounds */
+  box-shadow: 0 0 0 3px var(--border), 0 6px 14px rgba(0, 0, 0, .25);
+}
+.wheel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.wheel-hub {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 20%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0F172A;
+  color: #FACC15;
+  border: max(3px, 1.2cqw) solid #FFFFFF;
+  font-weight: 900;
+  font-size: clamp(.7rem, 4cqw, 2rem);
+  letter-spacing: .05em;
+  pointer-events: none;
+}
+.wheel-pointer {
+  position: absolute;
+  left: 50%; top: -4%;
+  width: 11%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35));
+  pointer-events: none;
+}
+.wheel-pointer path { fill: #FACC15; stroke: #0F172A; stroke-width: 4; stroke-linejoin: round; }
+
+/* ── Spin both bar ─────────────────────────────────────────── */
+.both-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: .75rem 1rem;
+  /* Pinned to the bottom of the screen so Spin both is always in reach */
+  position: sticky;
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.btn-both { font-size: 1.8rem; min-width: 12rem; }
+.pair {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0;
+  font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+  font-weight: 900;
+  min-width: 0;
+  max-width: 100%;
+}
+.pair-item { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pair-arrow { color: var(--muted); flex: none; }
+/* Phones: pickers are stacked, so keep Spin both and the pair in view */
+@media (max-width: 759px) {
+  .both-bar { flex-direction: column; gap: .5rem; padding: .6rem; }
+  .btn-both { min-height: 60px; }
+  .btn-both { width: 100%; }
+}
+
+/* ── History ───────────────────────────────────────────────── */
+.history { margin-top: 1.5rem; max-width: 60rem; margin-inline: auto; }
+.history-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.history h2 { font-size: 1.2rem; text-transform: uppercase; letter-spacing: .06em; }
+.history-list { list-style: none; margin: .5rem 0 0; padding: 0; }
+.history-list li {
+  display: flex;
+  gap: 1rem;
+  padding: .55rem .2rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.history-list time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.history-list span { overflow-wrap: anywhere; }
+
+/* ── Result overlay ────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(2, 6, 23, .78);
+}
+.result-card {
+  width: min(100%, 64rem);
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--surface);
+  border: 5px solid var(--accent);
+  border-radius: 28px;
+  text-align: center;
+  box-shadow: 0 0 0 5px var(--accent-ink), var(--shadow);
+}
+.result-card.pop { animation: pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .result-card.pop { animation: none; } }
+.result-kicker { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); }
+.result-body { display: flex; flex-direction: column; align-items: center; gap: .5rem; width: 100%; }
+.result-item { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+.result-list { font-weight: 800; color: var(--muted); font-size: clamp(1rem, 2.4vw, 1.4rem); }
+.result-big {
+  font-size: clamp(2.8rem, 11vw, 8rem);
+  font-weight: 900;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.result-big.is-long { font-size: clamp(2rem, 7vw, 5rem); }
+.result-big.is-very-long { font-size: clamp(1.5rem, 4.5vw, 3rem); }
+.result-arrow::before { content: "↓"; font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; color: var(--muted); }
+/* Wide screens: show a pair side by side, "Sam → Burpees" */
+@media (min-width: 760px) {
+  .result-body.is-pair { flex-direction: row; justify-content: center; gap: 1.5rem; }
+  .result-body.is-pair .result-item { flex: 1 1 0; }
+  .result-body.is-pair .result-big { font-size: clamp(2.2rem, 6vw, 5.5rem); }
+  .result-body.is-pair .result-big.is-long { font-size: clamp(1.8rem, 4vw, 3.6rem); }
+  .result-body.is-pair .result-big.is-very-long { font-size: clamp(1.4rem, 2.6vw, 2.4rem); }
+  .result-body.is-pair .result-arrow::before { content: "→"; }
+}
+.btn-done { min-width: 10rem; font-size: 1.2rem; }
+
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+
+/* ── Sheets (lists editor, settings) ───────────────────────── */
+.sheet {
+  width: min(100% - 1.5rem, 40rem);
+  max-height: min(100% - 1.5rem, 52rem);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.sheet::backdrop { background: rgba(2, 6, 23, .6); }
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+}
+.sheet-head h2 { font-size: 1.5rem; font-weight: 900; }
+.sheet-body { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; }
+fieldset { margin: 0; padding: 1rem; border: 2px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; gap: .8rem; }
+legend { padding: 0 .4em; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+.random-range { display: grid; gap: .5rem; }
