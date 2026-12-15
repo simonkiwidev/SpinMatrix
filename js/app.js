@@ -10,6 +10,7 @@ import { STYLES, getStyle } from './styles/index.js';
 import { randomInt, randomFloat } from './random.js';
 import * as sound from './sound.js';
 import { confettiBurst } from './confetti.js';
+import * as rules from './rules.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -84,7 +85,7 @@ function createPickerPanel(index) {
     p.holdRender = false;
     save();
     if (p.editing) fillEditorFor(p);
-    syncPicker(p);
+    syncAll();   // also updates the rules note for the new pair of lists
   });
   p.styleSelect.addEventListener('change', () => {
     state.pickers[index].style = p.styleSelect.value;
@@ -237,6 +238,8 @@ function syncAll() {
   document.body.classList.toggle('two-pickers', two);
   pickers[1].el.hidden = !two;
   $('#both-bar').hidden = !two;
+  $('#open-rules').hidden = !two;
+  updateRulesNote();
   for (const b of document.querySelectorAll('[data-count]')) {
     b.setAttribute('aria-pressed', String(Number(b.dataset.count) === state.pickerCount));
   }
@@ -245,11 +248,28 @@ function syncAll() {
   renderHistory();
   for (const b of document.querySelectorAll('.topbar button, .picker select, .edit-btn')) b.disabled = busy;
   $('#spin-both').disabled = busy;
+  $('#rules-note').disabled = busy;
 }
 
+const BLANK = '—';   // shown when a rule leaves picker 2 blank
+const resultText = (r) => (!r ? '–' : r.blank ? BLANK : r.item);
+
 function updatePair() {
-  $('#pair-a').textContent = pickers[0].lastResult ? pickers[0].lastResult.item : '–';
-  $('#pair-b').textContent = pickers[1].lastResult ? pickers[1].lastResult.item : '–';
+  $('#pair-a').textContent = resultText(pickers[0].lastResult);
+  $('#pair-b').textContent = resultText(pickers[1].lastResult);
+}
+
+/** The rules for the two lists currently on screen. */
+function activeRules() {
+  return rules.rulesForPair(state.rules, listFor(0).id, listFor(1).id);
+}
+
+/** "2 rules on" under Spin both, so it's clear when rules are shaping picks. */
+function updateRulesNote() {
+  const n = state.pickerCount === 2 ? activeRules().length : 0;
+  const note = $('#rules-note');
+  note.hidden = n === 0;
+  note.textContent = `⚙ ${plural(n, 'rule')} on`;
 }
 
 function resetList(list) {
@@ -302,10 +322,30 @@ async function spin(indices) {
   // 1. Decide every result fairly BEFORE anything moves.
   //    If both pickers share a list that removes picked items, they get
   //    two different items.
+  //    Picker 1 is decided first; then any rule for picker 1's result
+  //    limits what picker 2 can be (or leaves it blank).
   const taken = new Map();
-  const plans = ready.map((p) => {
+  const plans = [];
+  for (const p of ready) {
     const list = listFor(p.index);
     let choices = p.rendered.map((_, i) => i);
+
+    let rule = null;
+    if (p.index === 1 && state.pickerCount === 2) {
+      // Picker 1's result: from this spin, or its last result if spinning picker 2 alone
+      const first = plans.find((pl) => pl.p.index === 0);
+      const last = pickers[0].lastResult;
+      const fromItem = first ? first.item
+        : (last && !last.blank && last.listId === listFor(0).id ? last.item : null);
+      if (fromItem != null) rule = rules.findRule(state.rules, listFor(0).id, list.id, fromItem);
+      const allowed = rules.allowedIndices(rule, p.rendered);
+      if (allowed) choices = allowed;
+    }
+    if (!choices.length) {
+      plans.push({ p, list, idx: null, item: null, blank: true, rule });
+      continue;
+    }
+
     const used = taken.get(list.id);
     if (list.removePicked && used) {
       const rest = choices.filter((i) => !used.has(i));
@@ -313,34 +353,35 @@ async function spin(indices) {
     }
     const idx = choices[randomInt(choices.length)];
     if (list.removePicked) taken.set(list.id, (used || new Set()).add(idx));
-    return { p, list, idx, item: p.rendered[idx] };
-  });
+    plans.push({ p, list, idx, item: p.rendered[idx], blank: false, rule });
+  }
+  const moving = plans.filter((pl) => !pl.blank);   // a blank picker doesn't spin
 
   // 2. Animate. Spinning together uses one shared duration so they stop together.
   busy = true;
   document.body.classList.add('is-spinning');
   syncAll();
-  for (const { p } of plans) {
+  for (const { p } of moving) {
     p.result.setAttribute('aria-live', 'off');   // don't read out every passing name
     p.result.classList.add('is-ticking');
   }
 
   const duration = pickDuration();
-  await Promise.all(plans.map(({ p, idx }) => p.instance.spin(idx, duration)));
+  if (moving.length) await Promise.all(moving.map(({ p, idx }) => p.instance.spin(idx, duration)));
 
   // 3. Record the results
-  for (const { p, list, item } of plans) {
-    p.lastResult = { list: list.name, item };
+  for (const { p, list, item, blank } of plans) {
+    p.lastResult = { list: list.name, listId: list.id, item, blank };
     p.result.classList.remove('is-ticking');
     p.result.setAttribute('aria-live', 'polite');
-    p.value.textContent = item;
-    if (list.removePicked) {
+    p.value.textContent = blank ? `${BLANK} (no pick)` : item;
+    if (list.removePicked && !blank) {
       list.picked.push(item);
       p.holdRender = true;    // removed from the wheel when the result is closed
     }
   }
   save();
-  addHistory(plans.map(({ list, item }) => ({ list: list.name, item })));
+  addHistory(plans.map(({ list, item, blank }) => ({ list: list.name, item: blank ? BLANK : item })));
 
   busy = false;
   document.body.classList.remove('is-spinning');
@@ -366,7 +407,7 @@ function showResult(plans) {
   const body = $('#result-body');
   body.replaceChildren();
   body.classList.toggle('is-pair', plans.length > 1);
-  plans.forEach(({ list, item }, k) => {
+  plans.forEach(({ list, item, blank }, k) => {
     if (k > 0) {
       const arrow = document.createElement('div');
       arrow.className = 'result-arrow';
@@ -380,10 +421,18 @@ function showResult(plans) {
     from.textContent = list.name;
     const value = document.createElement('span');
     value.className = 'result-big';
-    if (item.length > 40) value.classList.add('is-very-long');
-    else if (item.length > 16) value.classList.add('is-long');
-    value.textContent = item;
-    box.append(from, value);
+    if (blank) {
+      value.textContent = BLANK;
+      const why = document.createElement('span');
+      why.className = 'result-why';
+      why.textContent = 'No pick (set by a rule)';
+      box.append(from, value, why);
+    } else {
+      if (item.length > 40) value.classList.add('is-very-long');
+      else if (item.length > 16) value.classList.add('is-long');
+      value.textContent = item;
+      box.append(from, value);
+    }
     body.appendChild(box);
   });
 
@@ -552,6 +601,7 @@ $('#list-delete').addEventListener('click', () => {
   if (state.lists.length <= 1) return;
   if (!confirm(`Delete the list "${list.name}"? This can't be undone.`)) return;
   state.lists = state.lists.filter((l) => l !== list);
+  state.rules = state.rules.filter((r) => r.fromList !== list.id && r.toList !== list.id);
   for (const cfg of state.pickers) if (cfg.listId === list.id) cfg.listId = state.lists[0].id;
   editingId = state.lists[0].id;
   save();
@@ -573,6 +623,171 @@ $('#list-reset').addEventListener('click', () => {
 listsDialog.addEventListener('close', () => {
   commitItems();
   for (const p of pickers) if (p.editing) fillEditorFor(p);   // the list may have changed
+  syncAll();
+});
+
+/* ════════════════════════════════════════════════════════════════════
+ * Rules: when picker 1 lands on X, picker 2 must be / can't be / is blank
+ * ════════════════════════════════════════════════════════════════════ */
+
+const rulesDialog = $('#rules-dialog');
+const ruleForm = $('#rule-form');
+let editingRuleWhen = null;   // the item being edited, or null for a new rule
+
+const unique = (arr) => [...new Set(arr)];
+const ruleMode = () => (ruleForm.querySelector('input[name="rule-mode"]:checked') || {}).value;
+
+function openRules() {
+  closeRuleForm();
+  renderRules();
+  rulesDialog.showModal();
+}
+
+function renderRules() {
+  const a = listFor(0);
+  const b = listFor(1);
+  $('#rules-intro').textContent =
+    `Picker 1 (${a.name}) decides what picker 2 (${b.name}) can land on. `
+    + 'These rules belong to this pair of lists.';
+  const list = $('#rule-list');
+  const mine = activeRules();
+  list.replaceChildren(...mine.map((r) => {
+    const li = document.createElement('li');
+    li.className = 'rule';
+    const text = document.createElement('p');
+    text.className = 'rule-text';
+    const when = document.createElement('strong');
+    when.textContent = r.when;
+    text.append('If picker 1 is ', when, `, picker 2 ${rules.describeOutcome(r)}`);
+    li.appendChild(text);
+    // Flag rules that point at items no longer in the lists
+    const missing = [];
+    if (!a.items.includes(r.when)) missing.push(`"${r.when}" isn't in ${a.name}`);
+    for (const it of r.items) if (!b.items.includes(it)) missing.push(`"${it}" isn't in ${b.name}`);
+    if (missing.length) {
+      const warn = document.createElement('p');
+      warn.className = 'rule-warn';
+      warn.textContent = `⚠ ${missing.join('; ')}.`;
+      li.appendChild(warn);
+    }
+    const row = document.createElement('div');
+    row.className = 'row';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn btn-small';
+    edit.textContent = 'Edit';
+    edit.addEventListener('click', () => openRuleForm(r.when));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn btn-small btn-danger';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => {
+      state.rules = state.rules.filter((x) => x !== r);
+      save();
+      renderRules();
+      syncAll();
+    });
+    row.append(edit, del);
+    li.appendChild(row);
+    return li;
+  }));
+  $('#rules-empty').hidden = mine.length > 0;
+  $('#rule-add').hidden = !ruleForm.hidden;
+}
+
+function openRuleForm(when) {
+  const a = listFor(0);
+  const b = listFor(1);
+  if (!a.items.length || !b.items.length) {
+    alert('Both pickers need some items before you can add a rule.');
+    return;
+  }
+  editingRuleWhen = when || null;
+
+  // "When picker 1 lands on": every item, plus a stale one being edited
+  const options = unique(when && !a.items.includes(when) ? [when, ...a.items] : a.items);
+  const sel = $('#rule-when');
+  sel.replaceChildren(...options.map((it) => {
+    const has = rules.findRule(state.rules, a.id, b.id, it);
+    return new Option(has && it !== when ? `${it} (has a rule)` : it, it);
+  }));
+  // A new rule starts on the first item that doesn't have a rule yet
+  sel.value = when || options.find((it) => !rules.findRule(state.rules, a.id, b.id, it)) || options[0];
+  loadRuleIntoForm(sel.value);
+
+  ruleForm.hidden = false;
+  $('#rule-add').hidden = true;
+  $('#rule-error').hidden = true;
+  sel.focus();
+}
+
+/** Fills the form from the rule for this item (or defaults for a new one). */
+function loadRuleIntoForm(when) {
+  const a = listFor(0);
+  const b = listFor(1);
+  const r = rules.findRule(state.rules, a.id, b.id, when);
+  // Picking an item that already has a rule edits that rule
+  $('#rule-form-title').textContent = r ? 'Edit rule' : 'New rule';
+  const mode = r ? r.mode : 'only';
+  for (const radio of ruleForm.querySelectorAll('input[name="rule-mode"]')) radio.checked = radio.value === mode;
+  const ticked = new Set(r ? r.items : []);
+  const box = $('#rule-items');
+  box.replaceChildren(...unique([...b.items, ...ticked]).map((it) => {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = it;
+    cb.checked = ticked.has(it);
+    const span = document.createElement('span');
+    span.textContent = it;
+    label.append(cb, span);
+    return label;
+  }));
+  updateRuleItemsBox();
+}
+
+function updateRuleItemsBox() {
+  $('#rule-items-box').hidden = ruleMode() === 'blank';
+}
+
+function closeRuleForm() {
+  ruleForm.hidden = true;
+  editingRuleWhen = null;
+  $('#rule-add').hidden = false;
+}
+
+$('#open-rules').addEventListener('click', openRules);
+$('#rules-note').addEventListener('click', openRules);
+$('#rule-add').addEventListener('click', () => openRuleForm(null));
+$('#rule-cancel').addEventListener('click', () => { closeRuleForm(); renderRules(); });
+$('#rule-when').addEventListener('change', (e) => loadRuleIntoForm(e.target.value));
+for (const radio of ruleForm.querySelectorAll('input[name="rule-mode"]')) {
+  radio.addEventListener('change', updateRuleItemsBox);
+}
+ruleForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const a = listFor(0);
+  const b = listFor(1);
+  const when = $('#rule-when').value;
+  const mode = ruleMode();
+  const items = [...$('#rule-items').querySelectorAll('input:checked')].map((cb) => cb.value);
+  if (mode !== 'blank' && !items.length) {
+    const err = $('#rule-error');
+    err.textContent = 'Tick at least one picker 2 item, or choose "is blank".';
+    err.hidden = false;
+    return;
+  }
+  // One rule per item: replace the old one (and the one being edited, if renamed)
+  state.rules = state.rules.filter((r) => !(r.fromList === a.id && r.toList === b.id
+    && (r.when === when || r.when === editingRuleWhen)));
+  state.rules.push({
+    id: store.uid(), fromList: a.id, toList: b.id, when, mode,
+    items: mode === 'blank' ? [] : items
+  });
+  save();
+  closeRuleForm();
+  renderRules();
   syncAll();
 });
 
@@ -685,7 +900,7 @@ function applyTheme() {
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 // Close buttons inside dialogs, and closing by tapping the dark backdrop.
-for (const dlg of [listsDialog, settingsDialog]) {
+for (const dlg of [listsDialog, settingsDialog, rulesDialog]) {
   $('[data-close]', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
@@ -695,7 +910,7 @@ for (const dlg of [listsDialog, settingsDialog]) {
  * ════════════════════════════════════════════════════════════════════ */
 
 document.addEventListener('keydown', (e) => {
-  if (listsDialog.open || settingsDialog.open) return;
+  if (listsDialog.open || settingsDialog.open || rulesDialog.open) return;
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.key === ' ' || e.code === 'Space') {

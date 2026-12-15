@@ -12,7 +12,8 @@
  *   pickerCount: 1 | 2,
  *   pickers: [{ listId, style }, { listId, style }],
  *   spin: { seconds, random, min, max },     // seconds, 1 to 10
- *   celebrate: bool, sound: bool, theme: 'auto' | 'light' | 'dark'
+ *   celebrate: bool, sound: bool, theme: 'auto' | 'light' | 'dark',
+ *   rules: [ see js/rules.js ]
  * }
  *
  * `picked` holds the items already picked when removePicked is on. It is
@@ -20,6 +21,8 @@
  * of who has already had a turn. Later ideas (weights, sharing) can add
  * fields to lists without breaking this.
  */
+
+import { sanitizeRules } from './rules.js';
 
 const KEY = 'spinMatrix.v1';
 const HISTORY_KEY = 'spinMatrix.history';
@@ -55,7 +58,8 @@ function defaults() {
     spin: { seconds: 4, random: false, min: 3, max: 7 },
     celebrate: true,
     sound: false,
-    theme: 'auto'
+    theme: 'auto',
+    rules: []
   };
 }
 
@@ -105,7 +109,8 @@ function sanitize(raw) {
     },
     celebrate: raw.celebrate !== false,
     sound: raw.sound === true,
-    theme: ['light', 'dark'].includes(raw.theme) ? raw.theme : 'auto'
+    theme: ['light', 'dark'].includes(raw.theme) ? raw.theme : 'auto',
+    rules: sanitizeRules(raw.rules, new Set(lists.map((l) => l.id)))
   };
 }
 

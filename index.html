@@ -30,6 +30,7 @@
         <button type="button" data-count="2">2 pickers</button>
       </div>
       <button type="button" class="btn" id="open-lists">Lists</button>
+      <button type="button" class="btn" id="open-rules" hidden>Rules</button>
       <button type="button" class="btn" id="open-settings">Settings</button>
     </div>
   </header>
@@ -47,6 +48,7 @@
         <span class="pair-item" id="pair-b">–</span>
       </p>
       <button type="button" class="btn btn-spin btn-both" id="spin-both">Spin both</button>
+      <button type="button" class="btn btn-small rules-note" id="rules-note" hidden></button>
     </div>
 
     <!-- History of picks this session -->
@@ -153,6 +155,43 @@
         <span id="list-picked-info" class="muted"></span>
         <button type="button" class="btn" id="list-reset">Reset list</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- ── Rules: picker 1's result decides what picker 2 can be ── -->
+  <dialog class="sheet" id="rules-dialog" aria-labelledby="rules-title">
+    <div class="sheet-head">
+      <h2 id="rules-title">Rules</h2>
+      <button type="button" class="btn" data-close>Done</button>
+    </div>
+    <div class="sheet-body">
+      <p id="rules-intro"></p>
+      <ul class="rule-list" id="rule-list"></ul>
+      <p class="muted" id="rules-empty">No rules yet, so picker 2 can land on anything.</p>
+      <button type="button" class="btn" id="rule-add">+ Add a rule</button>
+
+      <form class="rule-form" id="rule-form" hidden>
+        <h3 id="rule-form-title">New rule</h3>
+        <label class="field">
+          <span>When picker 1 lands on</span>
+          <select id="rule-when"></select>
+        </label>
+        <fieldset>
+          <legend>Then picker 2</legend>
+          <label class="check"><input type="radio" name="rule-mode" value="only"> <span>must be one of the ticked items</span></label>
+          <label class="check"><input type="radio" name="rule-mode" value="not"> <span>can't be any of the ticked items</span></label>
+          <label class="check"><input type="radio" name="rule-mode" value="blank"> <span>is blank (no pick, it doesn't spin)</span></label>
+        </fieldset>
+        <fieldset id="rule-items-box">
+          <legend>Picker 2 items</legend>
+          <div class="rule-items" id="rule-items"></div>
+        </fieldset>
+        <p class="form-error" id="rule-error" role="alert" hidden></p>
+        <div class="row">
+          <button type="submit" class="btn btn-done">Save rule</button>
+          <button type="button" class="btn" id="rule-cancel">Cancel</button>
+        </div>
+      </form>
     </div>
   </dialog>
 

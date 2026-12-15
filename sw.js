@@ -5,7 +5,7 @@
  * background. Bump CACHE_VERSION whenever any of these files change, so
  * installed copies pick up the new version on their next launch.
  */
-const CACHE_VERSION = 'spin-matrix-v4';
+const CACHE_VERSION = 'spin-matrix-v5';
 
 const APP_SHELL = [
   './',
@@ -14,6 +14,7 @@ const APP_SHELL = [
   'js/app.js',
   'js/store.js',
   'js/random.js',
+  'js/rules.js',
   'js/sound.js',
   'js/confetti.js',
   'js/styles/index.js',
