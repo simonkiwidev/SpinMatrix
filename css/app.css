@@ -620,3 +620,5 @@ legend { padding: 0 .4em; font-weight: 900; text-transform: uppercase; letter-sp
 .form-error::before { content: "⚠ "; }
 .rules-note { font-weight: 800; }
 .result-why { font-weight: 700; color: var(--muted); font-size: clamp(1rem, 2vw, 1.3rem); }
+
+.app-version { text-align: center; font-size: .85rem; margin: 2rem 0 .5rem; }

@@ -12,6 +12,9 @@ import * as sound from './sound.js';
 import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
+/** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
+export const APP_VERSION = '6';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const state = store.load();
@@ -928,9 +931,37 @@ document.addEventListener('keydown', (e) => {
  * ════════════════════════════════════════════════════════════════════ */
 
 sound.setEnabled(state.sound);
+$('#app-version').textContent = `Spin Matrix version ${APP_VERSION}`;
 applyTheme();
 syncAll();
 
+/*
+ * Offline support and updates. The service worker (sw.js) loads fresh files
+ * when online. When a new version is deployed, the new worker takes over
+ * and the page reloads once to use it, but never in the middle of a spin
+ * or while a result or editor is open.
+ */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloadPending = false;
+  const reloadWhenIdle = () => {
+    const editing = pickers.some((p) => p.editing)
+      || listsDialog.open || settingsDialog.open || rulesDialog.open;
+    if (busy || resultOpen() || editing) {
+      setTimeout(reloadWhenIdle, 2000);
+      return;
+    }
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloadPending) return;   // first install: nothing to refresh
+    reloadPending = true;
+    reloadWhenIdle();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    // Home-screen apps can stay open for days: check for updates when reopened.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }

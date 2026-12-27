@@ -1,11 +1,14 @@
 /*
  * Spin Matrix service worker: makes the app work fully offline.
  *
- * Strategy: cache-first for the app shell listed below, refreshed in the
- * background. Bump CACHE_VERSION whenever any of these files change, so
- * installed copies pick up the new version on their next launch.
+ * Strategy: network first. When online, every file is fetched fresh (so a
+ * new version shows straight away) and the saved copy is updated. When
+ * offline, or the network is too slow, the saved copy is used instead.
+ *
+ * Bump CACHE_VERSION (and APP_VERSION in js/app.js) on every release.
  */
-const CACHE_VERSION = 'spin-matrix-v5';
+const CACHE_VERSION = 'spin-matrix-v6';
+const NETWORK_TIMEOUT_MS = 4000;   // after this, use the saved copy (slow gym wifi)
 
 const APP_SHELL = [
   './',
@@ -54,18 +57,26 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      // Refresh the cached copy in the background when online.
-      const network = fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
-  );
+  event.respondWith(networkFirst(req));
 });
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE_VERSION);
+  // 'no-cache' makes the browser check with the server instead of reusing
+  // its own HTTP cache, so we never mistake an old file for a fresh one.
+  const fresh = fetch(req, { cache: 'no-cache' }).then((res) => {
+    if (res && res.ok && !res.redirected) cache.put(req, res.clone());
+    return res;
+  });
+  try {
+    return await Promise.race([
+      fresh,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), NETWORK_TIMEOUT_MS))
+    ]);
+  } catch {
+    const cached = await cache.match(req, { ignoreSearch: true })
+      || (req.mode === 'navigate' && await cache.match('./'));
+    if (cached) return cached;
+    return fresh;   // nothing saved yet: wait for the network after all
+  }
+}
