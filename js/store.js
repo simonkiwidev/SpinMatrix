@@ -13,6 +13,7 @@
  *   pickers: [{ listId, style }, { listId, style }],
  *   spin: { seconds, random, min, max },     // seconds, 1 to 10
  *   celebrate: bool, sound: bool, theme: 'auto' | 'light' | 'dark',
+ *   skin: 'clay' | 'sporty'   (the look),
  *   rules: [ see js/rules.js ]
  * }
  *
@@ -59,6 +60,7 @@ function defaults() {
     celebrate: true,
     sound: false,
     theme: 'auto',
+    skin: 'clay',
     rules: []
   };
 }
@@ -110,6 +112,7 @@ function sanitize(raw) {
     celebrate: raw.celebrate !== false,
     sound: raw.sound === true,
     theme: ['light', 'dark'].includes(raw.theme) ? raw.theme : 'auto',
+    skin: raw.skin === 'sporty' ? 'sporty' : 'clay',
     rules: sanitizeRules(raw.rules, new Set(lists.map((l) => l.id)))
   };
 }

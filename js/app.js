@@ -7,13 +7,14 @@
  */
 import * as store from './store.js';
 import { STYLES, getStyle } from './styles/index.js';
+import { setSkin } from './styles/shared.js';
 import { randomInt, randomFloat } from './random.js';
 import * as sound from './sound.js';
 import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '6';
+export const APP_VERSION = '7';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -227,6 +228,7 @@ function syncPicker(p) {
   p.resetBtn.hidden = !(list.removePicked && list.picked.length) || allPicked;
   p.hint.textContent = (!showEmpty && p.instance.hint) || '';
   p.hint.hidden = !p.hint.textContent || p.editing;
+  p.spinBtn.textContent = def.verb;   // Spin / Roll / Pick / Draw
   p.spinBtn.disabled = busy || showEmpty;
 }
 
@@ -826,8 +828,11 @@ function fillSettings() {
   }
   $('#opt-celebrate').checked = state.celebrate;
   $('#opt-sound').checked = state.sound;
-  for (const b of document.querySelectorAll('[data-theme]')) {
+  for (const b of document.querySelectorAll('button[data-theme]')) {
     b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme));
+  }
+  for (const b of document.querySelectorAll('button[data-skin]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.skin === state.skin));
   }
 }
 
@@ -883,7 +888,7 @@ $('#opt-sound').addEventListener('change', (e) => {
   sound.ding();   // play a sample so you know it works
   save();
 });
-for (const b of document.querySelectorAll('[data-theme]')) {
+for (const b of document.querySelectorAll('button[data-theme]')) {
   b.addEventListener('click', () => {
     state.theme = b.dataset.theme;
     save();
@@ -892,13 +897,33 @@ for (const b of document.querySelectorAll('[data-theme]')) {
   });
 }
 
+for (const b of document.querySelectorAll('button[data-skin]')) {
+  b.addEventListener('click', () => {
+    state.skin = b.dataset.skin;
+    save();
+    applyTheme();
+    fillSettings();
+  });
+}
+
+/** Re-draws every picker (after the look changes or the font loads). */
+function redrawPickers() {
+  for (const p of pickers) p.rendered = null;
+  syncAll();
+}
+
 function applyTheme() {
   const root = document.documentElement;
+  const skinChanged = root.dataset.skin !== state.skin;
+  root.dataset.skin = state.skin;
+  setSkin(state.skin);
+  if (skinChanged && pickers[0].instance) redrawPickers();
   if (state.theme === 'auto') delete root.dataset.theme;
   else root.dataset.theme = state.theme;
   const dark = state.theme === 'dark'
     || (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  $('meta[name="theme-color"]').content = dark ? '#0B1120' : '#EEF2F7';
+  const bar = state.skin === 'clay' ? ['#2A1D1A', '#FBEFE3'] : ['#0B1120', '#EEF2F7'];
+  $('meta[name="theme-color"]').content = dark ? bar[0] : bar[1];
 }
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -934,6 +959,10 @@ sound.setEnabled(state.sound);
 $('#app-version').textContent = `Spin Matrix version ${APP_VERSION}`;
 applyTheme();
 syncAll();
+// The wheel and roller draw text themselves, so redraw once the clay font has loaded.
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('600 24px Fredoka').then(redrawPickers).catch(() => {});
+}
 
 /*
  * Offline support and updates. The service worker (sw.js) loads fresh files

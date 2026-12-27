@@ -25,7 +25,7 @@
  */
 import { randomFloat } from '../random.js';
 import {
-  TAU, INK, mod, easeOut, bandColours, drawStripes, fitCanvasText
+  TAU, INK, mod, easeOut, bandColours, drawStripes, fitCanvasText, skinName
 } from './shared.js';
 
 const LONG_LIST = 40;
@@ -37,7 +37,8 @@ export function createWheel(host, { onTick } = {}) {
     <div class="wheel-disc"><canvas class="wheel-canvas" role="img"></canvas></div>
     <div class="wheel-hub" aria-hidden="true">SPIN</div>
     <svg class="wheel-pointer" viewBox="0 0 40 46" aria-hidden="true">
-      <path d="M5 5 H35 L20 41 Z" />
+      <path class="ptr-tri" d="M5 5 H35 L20 41 Z" />
+      <path class="ptr-arrow" d="M13 3 H27 V20 H35 L20 42 L5 20 H13 Z" />
     </svg>`;
   host.appendChild(root);
 
@@ -84,20 +85,46 @@ export function createWheel(host, { onTick } = {}) {
     g.clearRect(0, 0, size, size);
     const c = size / 2;
     const R = c * 0.985;
-    const rr = R - Math.max(2, size * 0.02);   // radius inside the dark rim
+    const clay = skinName === 'clay';
+    // Clay: a thick peach rim with studs. Sporty: a thin dark rim.
+    const rimW = clay ? size * 0.065 : Math.max(2, size * 0.02);
+    const rr = R - rimW;   // radius inside the rim
     g.translate(c, c);
 
-    // Dark outer rim
     g.beginPath();
     g.arc(0, 0, R, 0, TAU);
-    g.fillStyle = INK;
+    if (clay) {
+      const grad = g.createRadialGradient(0, 0, rr, 0, 0, R);
+      grad.addColorStop(0, '#E9A988');
+      grad.addColorStop(0.35, '#F6CDB4');
+      grad.addColorStop(1, '#EDB596');
+      g.fillStyle = grad;
+    } else {
+      g.fillStyle = INK;
+    }
     g.fill();
+    if (clay) {
+      // Studs round the rim (they turn with the wheel, like a real one)
+      const studR = rimW * 0.2;
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * TAU + TAU / 32;
+        const x = Math.cos(a) * (rr + rimW / 2);
+        const y = Math.sin(a) * (rr + rimW / 2);
+        g.beginPath();
+        g.arc(x, y, studR, 0, TAU);
+        g.fillStyle = '#F9DCC8';
+        g.fill();
+        g.lineWidth = Math.max(1, size * 0.002);
+        g.strokeStyle = '#D9926F';
+        g.stroke();
+      }
+    }
 
     const n = items.length;
     if (!n) {
       g.beginPath();
       g.arc(0, 0, rr, 0, TAU);
-      g.fillStyle = '#E2E8F0';
+      g.fillStyle = clay ? '#FFF6EA' : '#E2E8F0';
       g.fill();
       return;
     }
@@ -121,10 +148,12 @@ export function createWheel(host, { onTick } = {}) {
       }
     }
 
-    // White dividers between segments and round the edge
-    g.strokeStyle = '#FFFFFF';
+    // Dividers between segments and round the edge (white, or peach clay spokes)
+    g.strokeStyle = clay ? '#F6CDB4' : '#FFFFFF';
+    g.lineCap = 'round';
     if (n > 1) {
-      g.lineWidth = Math.max(1, size * (n > 48 ? 0.002 : 0.005));
+      const w = clay ? (n > 48 ? 0.003 : 0.011) : (n > 48 ? 0.002 : 0.005);
+      g.lineWidth = Math.max(1, size * w);
       g.beginPath();
       for (let i = 0; i < n; i++) {
         const a = -Math.PI / 2 + i * seg;
@@ -133,7 +162,7 @@ export function createWheel(host, { onTick } = {}) {
       }
       g.stroke();
     }
-    g.lineWidth = Math.max(1, size * 0.005);
+    g.lineWidth = Math.max(1, size * (clay ? 0.008 : 0.005));
     g.beginPath();
     g.arc(0, 0, rr, 0, TAU);
     g.stroke();

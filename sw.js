@@ -7,13 +7,21 @@
  *
  * Bump CACHE_VERSION (and APP_VERSION in js/app.js) on every release.
  */
-const CACHE_VERSION = 'spin-matrix-v6';
+const CACHE_VERSION = 'spin-matrix-v7';
 const NETWORK_TIMEOUT_MS = 4000;   // after this, use the saved copy (slow gym wifi)
 
 const APP_SHELL = [
   './',
   'manifest.json',
   'css/app.css',
+  'css/clay.css',
+  'fonts/fredoka-latin-500-normal.woff2',
+  'fonts/fredoka-latin-600-normal.woff2',
+  'fonts/fredoka-latin-700-normal.woff2',
+  'img/box-closed.webp',
+  'img/box-open.webp',
+  'img/card-back.webp',
+  'icons/logo.webp',
   'js/app.js',
   'js/store.js',
   'js/random.js',
@@ -26,7 +34,6 @@ const APP_SHELL = [
   'js/styles/roller.js',
   'js/styles/cards.js',
   'js/styles/dip.js',
-  'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-192.png',

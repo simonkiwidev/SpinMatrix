@@ -10,11 +10,12 @@ import { createRoller } from './roller.js';
 import { createCards } from './cards.js';
 import { createDip } from './dip.js';
 
+// `verb` is the word on the picker's Spin button.
 export const STYLES = [
-  { id: 'wheel', label: 'Wheel', create: createWheel },
-  { id: 'roller', label: 'Roller', create: createRoller },
-  { id: 'cards', label: 'Cards', create: createCards },
-  { id: 'dip', label: 'Lucky dip', create: createDip }
+  { id: 'wheel', label: 'Wheel', verb: 'Spin', create: createWheel },
+  { id: 'roller', label: 'Roller', verb: 'Roll', create: createRoller },
+  { id: 'cards', label: 'Cards', verb: 'Pick', create: createCards },
+  { id: 'dip', label: 'Lucky dip', verb: 'Draw', create: createDip }
 ];
 
 /** Returns the style with this id, or the wheel if it doesn't exist. */

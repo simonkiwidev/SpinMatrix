@@ -7,10 +7,41 @@
  */
 
 export const TAU = Math.PI * 2;
-export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const INK = '#0F172A';
-export const LIGHT = ['#FACC15', '#F1F5F9', '#FDBA74', '#7DD3FC', '#BEF264'];
-export const DARK = ['#1E3A8A', '#334155', '#6D28D9', '#065F46', '#9A3412'];
+
+/*
+ * Looks ("skins"). The app calls setSkin() and then re-renders the pickers.
+ * Each skin keeps the light/dark alternation, so neighbours always differ
+ * strongly in brightness whatever the colours.
+ */
+const SKINS = {
+  sporty: {
+    font: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    weight: 700,
+    light: ['#FACC15', '#F1F5F9', '#FDBA74', '#7DD3FC', '#BEF264'],
+    dark: ['#1E3A8A', '#334155', '#6D28D9', '#065F46', '#9A3412'],
+    lightText: INK,
+    darkText: '#FFFFFF',
+    mid: '#64748B'
+  },
+  clay: {
+    font: '"Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    weight: 600,
+    // butter, cream, apricot, blush, pistachio  /  coral, plum, teal, cocoa, rust
+    light: ['#F7D27A', '#FFF6EA', '#F9C49A', '#F7CFC8', '#DCE8B4'],
+    dark: ['#B9432D', '#5B2C57', '#2C6266', '#6E3A2A', '#8E3B5C'],
+    lightText: '#3B2420',
+    darkText: '#FFFFFF',
+    mid: '#9C6B5A'
+  }
+};
+let skin = SKINS.clay;
+export let skinName = 'clay';
+export function setSkin(name) {
+  skinName = SKINS[name] ? name : 'clay';
+  skin = SKINS[skinName];
+}
+export const currentSkin = () => skin;
 
 export const mod = (a, n) => ((a % n) + n) % n;
 /** Ease-out (quartic): fast start, long gentle slow-down for suspense. */
@@ -22,10 +53,10 @@ export const easeOut = (t) => 1 - Math.pow(1 - t, 4);
  * so it gets a mid tone plus stripes instead.
  */
 export function bandColours(i, n) {
-  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: '#64748B', fg: '#FFFFFF', striped: true };
+  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: skin.mid, fg: skin.darkText, striped: true };
   return i % 2 === 0
-    ? { bg: LIGHT[(i / 2) % LIGHT.length], fg: INK }
-    : { bg: DARK[((i - 1) / 2) % DARK.length], fg: '#FFFFFF' };
+    ? { bg: skin.light[(i / 2) % skin.light.length], fg: skin.lightText }
+    : { bg: skin.dark[((i - 1) / 2) % skin.dark.length], fg: skin.darkText };
 }
 
 /** Diagonal stripes over the current clip area (used for the odd band). */
@@ -57,7 +88,8 @@ export function truncate(g, text, maxWidth) {
  * Sets g.font so `text` fits in maxWidth: tries `size`, shrinks down to
  * `minSize`, then truncates. Returns the text to draw.
  */
-export function fitCanvasText(g, text, maxWidth, size, minSize, weight = 700) {
+export function fitCanvasText(g, text, maxWidth, size, minSize, weight = skin.weight) {
+  const FONT = skin.font;
   let f = size;
   g.font = `${weight} ${f}px ${FONT}`;
   let w = g.measureText(text).width;

@@ -13,7 +13,10 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | File | Purpose |
 | --- | --- |
 | `index.html` | Page layout (picker template, result display, lists editor, settings) |
-| `css/app.css` | All styles, light and dark themes |
+| `css/app.css` | Base styles and the Sporty (high-contrast) look, light and dark |
+| `css/clay.css` | The Clay look (default): colours, puffy buttons, mystery box, card backs |
+| `fonts/` | Fredoka font, bundled for offline use (SIL Open Font License, `OFL.txt`) |
+| `img/` | Clay artwork: mystery box (closed/open) and card back |
 | `js/app.js` | Main controller: pickers, spinning, results, history, lists, settings |
 | `js/store.js` | Saved data (localStorage) and list helpers |
 | `js/random.js` | Fair random picks with `crypto.getRandomValues` |
@@ -22,7 +25,7 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | `js/sound.js`, `js/confetti.js` | Optional tick/ding sounds and the confetti burst |
 | `manifest.json` | PWA install settings |
 | `sw.js` | Service worker for offline use (bump `CACHE_VERSION` on every release) |
-| `icons/` | App icons (SVG source plus PNG sizes) |
+| `icons/` | App icons (PNG sizes made from the clay wheel artwork) and the header logo |
 | `wrangler.jsonc` | Cloudflare Worker config (static assets only) |
 | `.assetsignore` | Files Cloudflare should not serve |
 

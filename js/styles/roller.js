@@ -12,8 +12,16 @@
  * window is marked by a thick frame and arrows, never by colour alone.
  */
 import {
-  INK, mod, easeOut, bandColours, drawStripes, fitCanvasText, autoSizeCanvas
+  INK, mod, easeOut, bandColours, drawStripes, fitCanvasText, autoSizeCanvas, skinName, currentSkin
 } from './shared.js';
+
+// Clay look: a cream drum between coral end caps with a yellow window frame.
+// Rows alternate cream and apricot, with divider lines, so they stay distinct.
+const CLAY = {
+  housing: '#EE8467', housingDark: '#D9654A',
+  rows: ['#FFF6EA', '#FADBC4'], text: '#3B2420', divider: '#E7B99C',
+  frame: '#F7C948', frameEdge: '#B97A1C', arrow: '#F7C948'
+};
 
 const VISIBLE_ROWS = 5;   // odd, so one row sits exactly in the middle
 
@@ -48,9 +56,18 @@ export function createRoller(host, { onTick } = {}) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
 
+    const clay = skinName === 'clay';
     // Reel housing
     const r = W * 0.05;
-    g.fillStyle = INK;
+    if (clay) {
+      const hg = g.createLinearGradient(0, 0, W, 0);
+      hg.addColorStop(0, CLAY.housingDark);
+      hg.addColorStop(0.5, CLAY.housing);
+      hg.addColorStop(1, CLAY.housingDark);
+      g.fillStyle = hg;
+    } else {
+      g.fillStyle = INK;
+    }
     g.beginPath();
     if (g.roundRect) g.roundRect(0, 0, W, H, r);
     else g.rect(0, 0, W, H);           // older iPads without roundRect
@@ -78,7 +95,9 @@ export function createRoller(host, { onTick } = {}) {
         const idx = mod(k, n);
         // Higher row numbers sit above, so the reel scrolls downwards as pos grows.
         const y = mid - (k - pos) * rowH - rowH / 2;
-        const col = bandColours(idx, n);
+        const col = clay
+          ? { bg: CLAY.rows[mod(k, 2)], fg: CLAY.text, striped: false }
+          : bandColours(idx, n);
         g.fillStyle = col.bg;
         g.fillRect(reelX, y, reelW, rowH);
         if (col.striped) {
@@ -91,22 +110,23 @@ export function createRoller(host, { onTick } = {}) {
           g.restore();
         }
         // Divider line under every row
-        g.fillStyle = INK;
+        g.fillStyle = clay ? CLAY.divider : INK;
         g.fillRect(reelX, y + rowH - Math.max(1, dpr), reelW, Math.max(2, 2 * dpr));
         g.fillStyle = col.fg;
-        const text = fitCanvasText(g, items[idx], reelW * 0.88, font, 12 * dpr, 800);
+        const text = fitCanvasText(g, items[idx], reelW * 0.88, font, 12 * dpr, clay ? currentSkin().weight : 800);
         g.fillText(text, reelX + reelW / 2, y + rowH / 2);
       }
     } else {
-      g.fillStyle = '#E2E8F0';
+      g.fillStyle = clay ? CLAY.rows[0] : '#E2E8F0';
       g.fillRect(reelX, 0, reelW, H);
     }
 
     // Shade the top and bottom so the reel looks curved and the middle stands out
     const shade = (y0, y1) => {
       const grad = g.createLinearGradient(0, y0, 0, y1);
-      grad.addColorStop(0, 'rgba(15,23,42,0.85)');
-      grad.addColorStop(1, 'rgba(15,23,42,0)');
+      // Sporty fades to dark; clay curves away into soft coral
+      grad.addColorStop(0, clay ? 'rgba(217,101,74,0.75)' : 'rgba(15,23,42,0.85)');
+      grad.addColorStop(1, clay ? 'rgba(217,101,74,0)' : 'rgba(15,23,42,0)');
       g.fillStyle = grad;
       g.fillRect(reelX, Math.min(y0, y1), reelW, Math.abs(y1 - y0));
     };
@@ -114,14 +134,36 @@ export function createRoller(host, { onTick } = {}) {
     shade(H, H - rowH * 1.6);
     g.restore();
 
-    // Centre window: thick dark frame with a white inner line
+    // Centre window
     const lw = Math.max(3, W * 0.014);
-    g.lineWidth = lw * 1.8;
-    g.strokeStyle = INK;
-    g.strokeRect(reelX - lw * 0.2, mid - rowH / 2, reelW + lw * 0.4, rowH);
-    g.lineWidth = lw * 0.6;
-    g.strokeStyle = '#FFFFFF';
-    g.strokeRect(reelX + lw * 0.5, mid - rowH / 2 + lw * 0.5, reelW - lw, rowH - lw);
+    if (clay) {
+      // Chunky yellow clay frame with a darker edge
+      const fx = reelX - lw;
+      const fy = mid - rowH / 2 - lw * 0.4;
+      const fw = reelW + lw * 2;
+      const fh = rowH + lw * 0.8;
+      const path = () => {
+        g.beginPath();
+        if (g.roundRect) g.roundRect(fx, fy, fw, fh, lw * 2.2);
+        else g.rect(fx, fy, fw, fh);
+      };
+      path();
+      g.lineWidth = lw * 3.4;
+      g.strokeStyle = CLAY.frameEdge;
+      g.stroke();
+      path();
+      g.lineWidth = lw * 2.2;
+      g.strokeStyle = CLAY.frame;
+      g.stroke();
+    } else {
+      // Thick dark frame with a white inner line
+      g.lineWidth = lw * 1.8;
+      g.strokeStyle = INK;
+      g.strokeRect(reelX - lw * 0.2, mid - rowH / 2, reelW + lw * 0.4, rowH);
+      g.lineWidth = lw * 0.6;
+      g.strokeStyle = '#FFFFFF';
+      g.strokeRect(reelX + lw * 0.5, mid - rowH / 2 + lw * 0.5, reelW - lw, rowH - lw);
+    }
 
     // Arrows pointing at the window from both sides
     const a = margin * 0.8;
@@ -131,10 +173,10 @@ export function createRoller(host, { onTick } = {}) {
       g.lineTo(x, mid - a * 0.6);
       g.lineTo(x, mid + a * 0.6);
       g.closePath();
-      g.fillStyle = '#FACC15';
+      g.fillStyle = clay ? CLAY.arrow : '#FACC15';
       g.fill();
       g.lineWidth = Math.max(2, W * 0.006);
-      g.strokeStyle = '#FFFFFF';
+      g.strokeStyle = clay ? CLAY.frameEdge : '#FFFFFF';
       g.lineJoin = 'round';
       g.stroke();
     };

@@ -7,6 +7,10 @@
  *
  * The names shown on the way are just for show; the final one is always
  * items[index], chosen fairly by the app before the spin starts.
+ *
+ * Looks: Sporty shows a striped frame with the names in a window. Clay shows
+ * the 3D mystery box: it wiggles while names pop up above it, then the lid
+ * opens for the winner. Both use the same markup; css/clay.css picks.
  */
 
 /** Size class for the text, so long names still fit the box */
@@ -23,7 +27,12 @@ export function createDip(host, { onTick } = {}) {
   root.innerHTML = `
     <div class="dip-box">
       <div class="dip-label" aria-hidden="true">Lucky dip</div>
+      <div class="dip-art" aria-hidden="true">
+        <img class="dip-closed" src="img/box-closed.webp" alt="" draggable="false">
+        <img class="dip-open" src="img/box-open.webp" alt="" draggable="false">
+      </div>
       <div class="dip-window"><span class="dip-text">?</span></div>
+      <p class="dip-caption" aria-hidden="true">Tap to draw!</p>
     </div>`;
   host.appendChild(root);
 
@@ -48,6 +57,7 @@ export function createDip(host, { onTick } = {}) {
     text.textContent = '?';
     text.className = 'dip-text len-s';
     root.classList.remove('is-final', 'is-spinning');
+    root.classList.add('is-idle');
     root.setAttribute('aria-label', `Lucky dip with ${items.length} item${items.length === 1 ? '' : 's'}`);
   }
 
@@ -79,7 +89,7 @@ export function createDip(host, { onTick } = {}) {
       };
 
       root.classList.add('is-spinning');
-      root.classList.remove('is-final');
+      root.classList.remove('is-final', 'is-idle');
       const t0 = performance.now();
       let k = 0;
 
