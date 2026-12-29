@@ -13,10 +13,11 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | File | Purpose |
 | --- | --- |
 | `index.html` | Page layout (picker template, result display, lists editor, settings) |
-| `css/app.css` | Base styles and the Sporty (high-contrast) look, light and dark |
-| `css/clay.css` | The Clay look (default): colours, puffy buttons, mystery box, card backs |
-| `fonts/` | Fredoka font, bundled for offline use (SIL Open Font License, `OFL.txt`) |
-| `img/` | Clay artwork: mystery box (closed/open) and card back |
+| `css/app.css` | Base styles, the lesson/teacher view layouts, and the Sporty (high-contrast) look |
+| `css/signature.css` | The Signature look (default): cream paper, plum, yellow SPIN buzzer |
+| `css/clay.css` | The Clay look: colours, puffy buttons, mystery box, card backs |
+| `fonts/` | Archivo (Signature) and Fredoka (Clay) fonts, bundled for offline use (SIL Open Font License: `OFL-Archivo.txt`, `OFL.txt`) |
+| `img/` | Paper texture (Signature) and Clay artwork: mystery box (closed/open), card back |
 | `js/app.js` | Main controller: pickers, spinning, results, history, lists, settings |
 | `js/store.js` | Saved data (localStorage) and list helpers |
 | `js/random.js` | Fair random picks with `crypto.getRandomValues` |
@@ -25,7 +26,7 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | `js/sound.js`, `js/confetti.js` | Optional tick/ding sounds and the confetti burst |
 | `manifest.json` | PWA install settings |
 | `sw.js` | Service worker for offline use (bump `CACHE_VERSION` on every release) |
-| `icons/` | App icons (PNG sizes made from the clay wheel artwork) and the header logo |
+| `icons/` | App icons (yellow pinwheel on plum) and `pinwheel.webp`, the brand mark used in the header, wheel hub and card backs |
 | `wrangler.jsonc` | Cloudflare Worker config (static assets only) |
 | `.assetsignore` | Files Cloudflare should not serve |
 

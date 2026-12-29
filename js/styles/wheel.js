@@ -86,8 +86,10 @@ export function createWheel(host, { onTick } = {}) {
     const c = size / 2;
     const R = c * 0.985;
     const clay = skinName === 'clay';
-    // Clay: a thick peach rim with studs. Sporty: a thin dark rim.
-    const rimW = clay ? size * 0.065 : Math.max(2, size * 0.02);
+    const sig = skinName === 'signature';
+    // Clay: a thick peach rim with studs. Signature: an ivory cast rim.
+    // Sporty: a thin dark rim.
+    const rimW = clay ? size * 0.065 : sig ? size * 0.05 : Math.max(2, size * 0.02);
     const rr = R - rimW;   // radius inside the rim
     g.translate(c, c);
 
@@ -98,6 +100,17 @@ export function createWheel(host, { onTick } = {}) {
       grad.addColorStop(0, '#E9A988');
       grad.addColorStop(0.35, '#F6CDB4');
       grad.addColorStop(1, '#EDB596');
+      g.fillStyle = grad;
+    } else if (sig) {
+      // Rounded ivory rim: shadowed where it meets the face, bright on its
+      // crest, warm at the outer edge. Rotation-symmetric, so it looks the
+      // same while turning; the fixed light comes from css (.wheel-disc::after).
+      const grad = g.createRadialGradient(0, 0, rr, 0, 0, R);
+      grad.addColorStop(0, '#B99A6A');
+      grad.addColorStop(0.14, '#E9D4AE');
+      grad.addColorStop(0.5, '#FFF6E4');
+      grad.addColorStop(0.82, '#F6E4C2');
+      grad.addColorStop(1, '#D3B786');
       g.fillStyle = grad;
     } else {
       g.fillStyle = INK;
@@ -124,7 +137,7 @@ export function createWheel(host, { onTick } = {}) {
     if (!n) {
       g.beginPath();
       g.arc(0, 0, rr, 0, TAU);
-      g.fillStyle = clay ? '#FFF6EA' : '#E2E8F0';
+      g.fillStyle = clay ? '#FFF6EA' : sig ? '#FFF2D9' : '#E2E8F0';
       g.fill();
       return;
     }
@@ -146,6 +159,18 @@ export function createWheel(host, { onTick } = {}) {
         drawStripes(g, size, rr);
         g.restore();
       }
+    }
+
+    if (sig) {
+      // No spokes: the light and dark wedges meet directly, as in the design.
+      // A thin dark line where the face sinks into the rim.
+      g.strokeStyle = 'rgba(53,12,50,0.45)';
+      g.lineWidth = Math.max(1, size * 0.004);
+      g.beginPath();
+      g.arc(0, 0, rr, 0, TAU);
+      g.stroke();
+      drawLabels(size, rr, n, seg, n > 24 ? '800' : undefined);   // upright text for big lists
+      return;
     }
 
     // Dividers between segments and round the edge (white, or peach clay spokes)
@@ -170,7 +195,7 @@ export function createWheel(host, { onTick } = {}) {
     drawLabels(size, rr, n, seg);
   }
 
-  function drawLabels(size, rr, n, seg) {
+  function drawLabels(size, rr, n, seg, weight) {
     const inner = rr * 0.27;     // just outside the SPIN hub
     const outer = rr * 0.92;
     let maxLen = outer - inner;
@@ -191,7 +216,7 @@ export function createWheel(host, { onTick } = {}) {
       const label = items[i];
       const col = bandColours(i, n);
       g.save();
-      const text = fitCanvasText(g, label, maxLen, font, 11 * dpr);   // shrink, then truncate
+      const text = fitCanvasText(g, label, maxLen, font, 11 * dpr, weight);   // shrink, then truncate
       g.fillStyle = col.fg;
       if (n === 1) {
         g.textAlign = 'center';

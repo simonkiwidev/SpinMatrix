@@ -24,6 +24,18 @@ const SKINS = {
     darkText: '#FFFFFF',
     mid: '#64748B'
   },
+  // Signature (default): exactly two wedge colours, very light and very dark
+  // (15:1 apart), plus a mid "bridge" wedge with black text when the count is odd.
+  signature: {
+    font: '"Archivo", "Arial Narrow", Arial, Helvetica, sans-serif',
+    weight: 'italic 800',
+    light: ['#FFF2D9'],
+    dark: ['#350E32'],
+    lightText: '#350C32',
+    darkText: '#FFF2D9',
+    mid: '#8B7783',
+    midText: '#121212'
+  },
   clay: {
     font: '"Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
     weight: 600,
@@ -35,10 +47,10 @@ const SKINS = {
     mid: '#9C6B5A'
   }
 };
-let skin = SKINS.clay;
-export let skinName = 'clay';
+let skin = SKINS.signature;
+export let skinName = 'signature';
 export function setSkin(name) {
-  skinName = SKINS[name] ? name : 'clay';
+  skinName = SKINS[name] ? name : 'signature';
   skin = SKINS[skinName];
 }
 export const currentSkin = () => skin;
@@ -53,7 +65,7 @@ export const easeOut = (t) => 1 - Math.pow(1 - t, 4);
  * so it gets a mid tone plus stripes instead.
  */
 export function bandColours(i, n) {
-  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: skin.mid, fg: skin.darkText, striped: true };
+  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: skin.mid, fg: skin.midText || skin.darkText, striped: true };
   return i % 2 === 0
     ? { bg: skin.light[(i / 2) % skin.light.length], fg: skin.lightText }
     : { bg: skin.dark[((i - 1) / 2) % skin.dark.length], fg: skin.darkText };

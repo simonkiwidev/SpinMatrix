@@ -1,0 +1,420 @@
+/*
+ * "Signature" look (default): a game-show machine in warm cream paper and
+ * deep plum, with a bright yellow buzzer for SPIN.
+ *
+ * Scoped to :root[data-skin="signature"], so css/app.css stays the shared
+ * base (and the layout for every look). The wheel and roller pick their
+ * Signature colours in JS (js/styles/shared.js, wheel.js, roller.js).
+ *
+ * Colour-blind safe: wedges are #FFF2D9 and #350E32 (15:1 apart), the odd
+ * "bridge" wedge is a mid grey-plum with black text and stripes, and every
+ * selected state has a tick or fill change as well as colour.
+ */
+
+/* ── Font: Archivo, bundled for offline use (SIL Open Font License, fonts/OFL-Archivo.txt) ── */
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/archivo-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/archivo-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: italic; font-weight: 800; font-display: swap; src: url("../fonts/archivo-latin-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: italic; font-weight: 900; font-display: swap; src: url("../fonts/archivo-latin-900-italic.woff2") format("woff2"); }
+
+/* ── Tokens ────────────────────────────────────────────────── */
+:root[data-skin="signature"] {
+  color-scheme: light;
+  --sm-paper: #F0DDBB;
+  --sm-paper-hi: #FFF3DF;
+  --sm-ink: #350C32;
+  --sm-header: #2B0B2B;
+  --sm-plum: #350E32;
+  --sm-rim: #FFF0D3;
+  --sm-rim-shadow: #C8AB7C;
+  --sm-accent: #FFDC00;
+  --sm-accent-ink: #161208;
+  --sm-base: #3D123B;
+  --sm-base-edge: #2B0B2B;
+  --sm-border: #CCB28C;
+
+  --bg: var(--sm-paper);
+  --surface: var(--sm-paper-hi);
+  --surface-2: #F7E8CC;
+  --field-bg: #FFFAF1;
+  --field-border: #9C7D4C;   /* 3:1+ against the field and console */
+  --rule-line: #EAD8B6;
+  --text: var(--sm-ink);
+  --muted: #64405A;
+  --border: var(--sm-border);
+  --accent: var(--sm-accent);
+  --accent-ink: var(--sm-accent-ink);
+  --sel-bg: var(--sm-plum);
+  --sel-ink: var(--sm-paper-hi);
+  --danger: #A3122A;
+  --focus: #1D4ED8;
+  --brand-mark: var(--sm-accent);
+  --paper-img: url("../img/paper.webp");
+  --radius: 22px;
+  --shadow: 0 10px 24px rgba(53, 12, 50, .14), 0 2px 4px rgba(53, 12, 50, .1);
+  --console-bg: var(--surface);
+  --console-border: 1.5px solid var(--border);
+  --console-radius: 22px;
+  --console-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -2px 0 rgba(204, 178, 140, .35),
+                    0 14px 28px rgba(53, 12, 50, .16), 0 2px 4px rgba(53, 12, 50, .12);
+  --object-shadow: 8px 14px 26px rgba(53, 12, 50, .3), 2px 4px 6px rgba(53, 12, 50, .18);
+  --font: "Archivo", Arial, Helvetica, sans-serif;
+}
+/* Dark: plum room, the same cream wheel and yellow buzzer */
+:root[data-skin="signature"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1C081B;
+  --surface: #2C0F2A;
+  --surface-2: #3A1938;
+  --field-bg: #24091F;
+  --field-border: #9A7896;
+  --rule-line: #47264A;
+  --text: #FFF3DF;
+  --muted: #DCC4D3;
+  --border: #6A4467;
+  --sel-bg: #FFF3DF;
+  --sel-ink: #2B0B2B;
+  --danger: #FF9AA5;
+  --focus: #93C5FD;
+  --paper-img: none;
+  --sm-base: #5C1F58;
+  --sm-base-edge: #3D123B;
+  --shadow: 0 12px 26px rgba(0, 0, 0, .45);
+  --console-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 14px 28px rgba(0, 0, 0, .45);
+  --object-shadow: 8px 14px 26px rgba(0, 0, 0, .5), 2px 4px 6px rgba(0, 0, 0, .35);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="signature"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1C081B;
+    --surface: #2C0F2A;
+    --surface-2: #3A1938;
+    --field-bg: #24091F;
+  --field-border: #9A7896;
+    --rule-line: #47264A;
+    --text: #FFF3DF;
+    --muted: #DCC4D3;
+    --border: #6A4467;
+    --sel-bg: #FFF3DF;
+    --sel-ink: #2B0B2B;
+    --danger: #FF9AA5;
+    --focus: #93C5FD;
+    --paper-img: none;
+    --sm-base: #5C1F58;
+    --sm-base-edge: #3D123B;
+    --shadow: 0 12px 26px rgba(0, 0, 0, .45);
+    --console-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 14px 28px rgba(0, 0, 0, .45);
+    --object-shadow: 8px 14px 26px rgba(0, 0, 0, .5), 2px 4px 6px rgba(0, 0, 0, .35);
+  }
+}
+
+/* ── Page ──────────────────────────────────────────────────── */
+[data-skin="signature"] body {
+  font-weight: 500;
+  background: var(--paper-img) 0 0 / 384px repeat, var(--bg);
+}
+[data-skin="signature"] h2,
+[data-skin="signature"] h3 { font-style: italic; font-weight: 900; }
+
+/* ── Header: a compact plum bar ────────────────────────────── */
+[data-skin="signature"] .topbar {
+  background: var(--sm-header);
+  color: var(--sm-paper-hi);
+  margin-bottom: clamp(.75rem, 2vh, 1.5rem);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+  /* reach the screen edges past the safe-area padding */
+  margin-left: calc(-1 * env(safe-area-inset-left));
+  margin-right: calc(-1 * env(safe-area-inset-right));
+  padding-left: calc(clamp(.75rem, 2vw, 1.5rem) + env(safe-area-inset-left));
+  padding-right: calc(clamp(.75rem, 2vw, 1.5rem) + env(safe-area-inset-right));
+}
+[data-skin="signature"] .brand { gap: .55rem; }
+[data-skin="signature"] .brand-mark { width: 36px; height: 36px; }
+[data-skin="signature"] .brand h1 {
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: .01em;
+  font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+}
+[data-skin="signature"] .topbar .btn,
+[data-skin="signature"] .topbar .seg-toggle button {
+  background: transparent;
+  color: var(--sm-paper-hi);
+  border: 2px solid rgba(255, 243, 223, .4);
+  box-shadow: none;
+}
+[data-skin="signature"] .topbar .btn:hover:not(:disabled),
+[data-skin="signature"] .topbar .seg-toggle button:hover:not(:disabled) { border-color: var(--sm-paper-hi); }
+[data-skin="signature"] .topbar .seg-toggle button[aria-pressed="true"] {
+  background: var(--sm-paper-hi);
+  color: var(--sm-header);
+  border-color: var(--sm-paper-hi);
+}
+[data-skin="signature"] .topbar :focus-visible { outline-color: var(--sm-accent); }
+[data-skin="signature"] .present-info { color: rgba(255, 243, 223, .85); font-style: italic; font-weight: 800; }
+@media (max-width: 599px) {
+  [data-skin="signature"] .topbar { justify-content: center; }
+  [data-skin="signature"] .topbar-actions { justify-content: center; gap: .4rem; }
+  [data-skin="signature"] .topbar-actions .btn,
+  [data-skin="signature"] .topbar-actions .seg-toggle button { min-height: 44px; padding: .3em .8em; font-size: .95rem; }
+  html[data-view="present"][data-skin="signature"] .topbar { justify-content: space-between; }
+}
+
+/* ── Buttons and controls ──────────────────────────────────── */
+[data-skin="signature"] .btn,
+[data-skin="signature"] .seg-toggle button {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 0 var(--border);
+}
+[data-skin="signature"] .btn:hover:not(:disabled) { border-color: var(--text); }
+[data-skin="signature"] .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+[data-skin="signature"] .seg-toggle button { border-radius: 0; box-shadow: none; }
+[data-skin="signature"] .seg-toggle button:first-child { border-radius: 999px 0 0 999px; }
+[data-skin="signature"] .seg-toggle button:last-child { border-radius: 0 999px 999px 0; }
+/* Selected: a dark filled pill AND a tick */
+[data-skin="signature"] .seg-toggle button[aria-pressed="true"],
+[data-skin="signature"] .presets button[aria-pressed="true"],
+[data-skin="signature"] .edit-btn[aria-pressed="true"] {
+  background: var(--sel-bg);
+  color: var(--sel-ink);
+  border-color: var(--sel-bg);
+}
+[data-skin="signature"] .btn-danger { color: var(--danger); }
+
+[data-skin="signature"] .field > span,
+[data-skin="signature"] .time-head label {
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: .85rem;
+  color: var(--muted);
+}
+[data-skin="signature"] select,
+[data-skin="signature"] input[type="text"],
+[data-skin="signature"] textarea,
+[data-skin="signature"] .num {
+  border: 2px solid var(--field-border);
+  border-radius: 12px;
+  background-color: var(--field-bg);
+  box-shadow: inset 0 2px 3px rgba(53, 12, 50, .1);
+  font-weight: 500;
+}
+/* Lined paper for the item lists */
+[data-skin="signature"] textarea {
+  line-height: 1.5;
+  padding-top: .5em;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.5em - 1px), var(--rule-line) calc(1.5em - 1px) 1.5em);
+  background-position: 0 .5em;
+  background-attachment: local;
+}
+[data-skin="signature"] input[type="range"],
+[data-skin="signature"] .check input { accent-color: var(--sm-plum); }
+:root[data-skin="signature"][data-theme="dark"] input[type="range"],
+:root[data-skin="signature"][data-theme="dark"] .check input { accent-color: var(--sm-accent); }
+
+/* ── The SPIN buzzer: yellow moulded cap on a thick plum base ── */
+[data-skin="signature"] .btn-spin {
+  margin-bottom: 14px;   /* room for the base below the cap */
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFEA55 0%, var(--sm-accent) 42%, #F2C900 100%);
+  color: var(--sm-accent-ink);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .6),
+    inset 0 -5px 0 rgba(176, 128, 0, .35),
+    0 10px 0 5px var(--sm-base),
+    0 13px 0 5px var(--sm-base-edge),
+    0 18px 20px 4px rgba(43, 11, 43, .3);
+  transition: transform .08s ease-out, box-shadow .08s ease-out;
+}
+[data-skin="signature"] .btn-spin:hover:not(:disabled) { border: 0; }
+[data-skin="signature"] .btn-spin:active:not(:disabled) {
+  transform: translateY(8px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .5),
+    inset 0 -3px 0 rgba(176, 128, 0, .35),
+    0 2px 0 5px var(--sm-base),
+    0 5px 0 5px var(--sm-base-edge),
+    0 8px 10px 4px rgba(43, 11, 43, .25);
+}
+[data-skin="signature"] .btn-spin:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { [data-skin="signature"] .btn-spin { transition: none; } }
+/* Done buttons: a small version of the buzzer */
+[data-skin="signature"] .btn-done {
+  border: 0;
+  border-radius: 999px;
+  background: var(--sm-accent);
+  color: var(--sm-accent-ink);
+  font-style: italic;
+  font-weight: 900;
+  margin-bottom: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .55), 0 5px 0 3px var(--sm-base), 0 8px 10px 2px rgba(43, 11, 43, .25);
+}
+[data-skin="signature"] .btn-done:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 3px var(--sm-base); }
+
+/* ── Picker panels and the teacher console ─────────────────── */
+[data-skin="signature"] .picker {
+  background: var(--console-bg);
+  border: var(--console-border);
+  border-radius: var(--console-radius);
+  box-shadow: var(--console-shadow);
+}
+[data-skin="signature"] .picker-num {
+  background: var(--sm-plum);
+  color: var(--sm-paper-hi);
+  font-style: italic;
+  box-shadow: 0 2px 0 var(--border);
+}
+:root[data-skin="signature"][data-theme="dark"] .picker-num { background: var(--sm-paper-hi); color: var(--sm-header); }
+[data-skin="signature"] .picker-meta { font-weight: 700; }
+[data-skin="signature"] .result-label { font-style: italic; font-weight: 800; }
+[data-skin="signature"] .result-value { font-style: italic; font-weight: 900; }
+[data-skin="signature"] .empty { border: 3px dashed var(--border); background: rgba(255, 243, 223, .5); }
+
+/* ── Wheel: ivory cast rim, raised hub with the pinwheel, ivory pointer ── */
+[data-skin="signature"] .wheel-disc { position: relative; box-shadow: var(--object-shadow); }
+/* Fixed light from the upper left, on the rim only (never over the names) */
+[data-skin="signature"] .wheel-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    rgba(255, 255, 255, .2) 0deg, rgba(120, 80, 40, .08) 90deg, rgba(110, 70, 30, .24) 135deg,
+    rgba(120, 80, 40, .08) 180deg, rgba(255, 255, 255, .2) 270deg, rgba(255, 255, 255, .6) 315deg,
+    rgba(255, 255, 255, .2) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 88.6%, #000 89.4%, #000 98%, transparent 98.6%);
+  mask: radial-gradient(closest-side, transparent 88.6%, #000 89.4%, #000 98%, transparent 98.6%);
+}
+[data-skin="signature"] .wheel-hub {
+  width: 19%;
+  border: 0;
+  font-size: 0;   /* the pinwheel replaces the SPIN text (it's decorative) */
+  background: radial-gradient(circle at 38% 32%, #FFFDF6, var(--sm-rim) 55%, #E6CFA5);
+  box-shadow: 0 5px 10px rgba(53, 12, 50, .35), 0 1px 2px rgba(53, 12, 50, .3),
+              inset 0 -3px 0 rgba(200, 171, 124, .6), inset 0 2px 0 #FFFFFF;
+}
+[data-skin="signature"] .wheel-hub::before {
+  content: "";
+  width: 64%;
+  aspect-ratio: 1;
+  background: var(--sm-ink);
+  -webkit-mask: url("../icons/pinwheel.webp") center / contain no-repeat;
+  mask: url("../icons/pinwheel.webp") center / contain no-repeat;
+}
+[data-skin="signature"] .wheel-pointer { top: -2.6%; width: 9%; filter: drop-shadow(1px 4px 3px rgba(53, 12, 50, .4)); }
+[data-skin="signature"] .wheel-pointer .ptr-tri { fill: var(--sm-rim); stroke: #9C7D4C; stroke-width: 3; }
+
+/* ── Roller ────────────────────────────────────────────────── */
+[data-skin="signature"] .roller-canvas { border-radius: 6%; box-shadow: var(--object-shadow); }
+
+/* ── Cards: plum backs with the yellow pinwheel, cream faces ── */
+[data-skin="signature"] .card-back {
+  background: radial-gradient(circle at 35% 25%, #4A1847, var(--sm-plum) 70%);
+  border: 4cqw solid var(--sm-rim);
+  outline: 0;
+  border-radius: 9cqw;
+  box-shadow: 3px 6px 12px rgba(53, 12, 50, .35);
+}
+[data-skin="signature"] .card-back span { display: none; }
+[data-skin="signature"] .card-back::after {
+  content: "";
+  width: 52%;
+  aspect-ratio: 1;
+  background: var(--sm-accent);
+  -webkit-mask: url("../icons/pinwheel.webp") center / contain no-repeat;
+  mask: url("../icons/pinwheel.webp") center / contain no-repeat;
+}
+[data-skin="signature"] .card-face {
+  background: var(--sm-paper-hi);
+  color: var(--sm-ink);
+  border: 4cqw solid var(--sm-plum);
+  outline: 1.5cqw solid var(--sm-accent);
+  border-radius: 9cqw;
+  box-shadow: 4px 10px 20px rgba(53, 12, 50, .35);
+}
+[data-skin="signature"] .card-text { font-style: italic; font-weight: 900; }
+
+/* ── Lucky dip: a plum box with a cream window ─────────────── */
+[data-skin="signature"] .dip-box {
+  background: linear-gradient(145deg, #4A1847, var(--sm-header));
+  border-radius: 26px;
+  padding: 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12), var(--object-shadow);
+}
+[data-skin="signature"] .dip-label {
+  background: var(--sm-accent);
+  color: var(--sm-accent-ink);
+  font-style: italic;
+  font-weight: 900;
+}
+[data-skin="signature"] .dip-window {
+  background: var(--sm-paper-hi);
+  color: var(--sm-ink);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 3px 6px rgba(53, 12, 50, .3);
+}
+[data-skin="signature"] .dip.is-final .dip-window { box-shadow: inset 0 0 0 7px var(--sm-accent), inset 0 3px 6px rgba(53, 12, 50, .3); }
+[data-skin="signature"] .dip-text { font-style: italic; font-weight: 900; }
+
+/* ── Spin both bar ─────────────────────────────────────────── */
+[data-skin="signature"] .both-bar {
+  background: var(--console-bg);
+  border: var(--console-border);
+  border-radius: var(--console-radius);
+  box-shadow: var(--console-shadow);
+}
+[data-skin="signature"] .pair { font-style: italic; font-weight: 900; }
+
+/* ── Recent picks ──────────────────────────────────────────── */
+[data-skin="signature"] .history h2 { text-transform: uppercase; letter-spacing: .03em; }
+[data-skin="signature"] .history-list li { border-bottom: 1.5px solid var(--border); }
+
+/* ── Result reveal: a raised ivory card, the name huge in plum ── */
+[data-skin="signature"] .overlay {
+  background: rgba(43, 11, 43, .6);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+[data-skin="signature"] .result-card {
+  background: var(--paper-img) 0 0 / 384px repeat, var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 30px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 0 0 6px var(--sm-accent), 0 28px 56px rgba(20, 4, 20, .5);
+}
+[data-skin="signature"] .result-kicker { font-style: italic; font-weight: 900; color: var(--muted); }
+[data-skin="signature"] .result-big { font-style: italic; font-weight: 900; color: var(--text); }
+[data-skin="signature"] .result-list { font-weight: 700; }
+
+/* ── Sheets (lists, rules, settings) ───────────────────────── */
+[data-skin="signature"] .sheet {
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 24px 48px rgba(20, 4, 20, .4);
+}
+[data-skin="signature"] .sheet::backdrop { background: rgba(43, 11, 43, .55); }
+[data-skin="signature"] .sheet-head { background: var(--sm-header); color: var(--sm-paper-hi); border-bottom: 0; }
+[data-skin="signature"] .sheet-head .btn {
+  background: transparent;
+  color: var(--sm-paper-hi);
+  border-color: rgba(255, 243, 223, .5);
+  box-shadow: none;
+}
+[data-skin="signature"] .sheet-head :focus-visible { outline-color: var(--sm-accent); }
+[data-skin="signature"] fieldset { border: 1.5px solid var(--border); border-radius: 18px; }
+[data-skin="signature"] legend { font-style: italic; font-weight: 900; text-transform: uppercase; }
+[data-skin="signature"] .rule { border-left: 8px solid var(--sm-plum); }
+:root[data-skin="signature"][data-theme="dark"] .rule { border-left-color: var(--sm-paper-hi); }

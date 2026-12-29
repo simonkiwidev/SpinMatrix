@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-skin="clay">
+<html lang="en-GB" data-skin="signature" data-view="present">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Spin Matrix</title>
   <meta name="description" content="A random picker for PE lessons: enter a list, spin, and it picks one.">
-  <meta name="theme-color" content="#FBEFE3">
+  <meta name="theme-color" content="#2B0B2B">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,14 +13,18 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Spin Matrix">
-  <link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/clay.css">
+  <link rel="stylesheet" href="css/signature.css">
   <script>
-    // Apply the saved look before the page draws, so it doesn't flash.
+    // Apply the saved look and view before the page draws, so it doesn't
+    // flash. (Same rules as js/store.js.)
     try {
       var saved = JSON.parse(localStorage.getItem('spinMatrix.v1'));
-      if (saved && saved.skin === 'sporty') document.documentElement.dataset.skin = 'sporty';
+      var root = document.documentElement;
+      if (saved && (saved.skin === 'sporty' || (saved.skin === 'clay' && saved.skinChosen))) root.dataset.skin = saved.skin;
+      if (saved && saved.view === 'teacher') root.dataset.view = 'teacher';
     } catch (e) {}
   </script>
   <script type="module" src="js/app.js"></script>
@@ -29,17 +33,24 @@
   <!-- ── Top bar ─────────────────────────────────────────────── -->
   <header class="topbar">
     <div class="brand">
-      <img src="icons/logo.webp" alt="" width="44" height="44">
+      <span class="brand-mark" aria-hidden="true"></span>
       <h1>Spin Matrix</h1>
     </div>
     <div class="topbar-actions">
-      <div class="seg-toggle" role="group" aria-label="Number of pickers">
+      <!-- Teacher controls: hidden in the lesson view -->
+      <div class="seg-toggle teacher-only" role="group" aria-label="Number of pickers">
         <button type="button" data-count="1">1 picker</button>
         <button type="button" data-count="2">2 pickers</button>
       </div>
-      <button type="button" class="btn" id="open-lists">Lists</button>
-      <button type="button" class="btn" id="open-rules" hidden>Rules</button>
-      <button type="button" class="btn" id="open-settings">Settings</button>
+      <button type="button" class="btn teacher-only" id="open-lists">Lists</button>
+      <button type="button" class="btn teacher-only" id="open-rules" hidden>Rules</button>
+      <button type="button" class="btn teacher-only" id="open-settings">Settings</button>
+      <!-- Lesson view: which list is on, and how many -->
+      <p class="present-info" id="present-info"></p>
+      <button type="button" class="btn btn-view" id="view-toggle" aria-pressed="false">Teacher controls</button>
+      <button type="button" class="btn btn-icon" id="fullscreen-btn" aria-label="Full screen" title="Full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+      </button>
     </div>
   </header>
 
@@ -274,9 +285,11 @@
       <fieldset>
         <legend>Appearance</legend>
         <div class="seg-toggle" role="group" aria-label="Look">
+          <button type="button" data-skin="signature">Signature</button>
           <button type="button" data-skin="clay">Clay</button>
-          <button type="button" data-skin="sporty">Sporty (high contrast)</button>
+          <button type="button" data-skin="sporty">Sporty</button>
         </div>
+        <p class="muted small">Sporty is the extra high-contrast look.</p>
         <div class="seg-toggle" role="group" aria-label="Theme" id="theme-toggle">
           <button type="button" data-theme="auto">Auto</button>
           <button type="button" data-theme="light">Light</button>

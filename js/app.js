@@ -14,7 +14,7 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '7';
+export const APP_VERSION = '8';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -33,6 +33,9 @@ const listFor = (index) => {
   }
   return list;
 };
+/** Wide teacher view: controls in a console on the left, the picker on the right. */
+const wideQuery = window.matchMedia('(min-width: 900px)');
+const consoleLayout = () => state.view === 'teacher' && state.pickerCount === 1 && wideQuery.matches;
 const sameItems = (a, b) => !!b && a.length === b.length && a.every((v, i) => v === b[i]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -102,7 +105,10 @@ function createPickerPanel(index) {
   p.emptyBtn.addEventListener('click', () => {
     const list = listFor(index);
     if (list.items.length) resetList(list);
-    else openEditor(p);
+    else {
+      if (state.view !== 'teacher') setView('teacher');   // the editor lives in the teacher view
+      openEditor(p);
+    }
   });
 
   // Quick editor
@@ -212,8 +218,11 @@ function syncPicker(p) {
   p.editBtn.setAttribute('aria-pressed', String(p.editing));
   p.editBtn.textContent = p.editing ? '✓ Done' : '✎ Edit';
   p.el.classList.toggle('is-editing', p.editing);
-  p.empty.hidden = !showEmpty || p.editing;
-  p.stage.hidden = showEmpty || p.editing;
+  // In the wide teacher view the editor sits in the console, so the picker
+  // stays in view and changes as you type.
+  const editorCovers = p.editing && !consoleLayout();
+  p.empty.hidden = !showEmpty || editorCovers;
+  p.stage.hidden = showEmpty || editorCovers;
   if (noItems) {
     p.emptyMsg.textContent = 'This list is empty. Add some names, teams or tasks to start spinning.';
     p.emptyBtn.textContent = 'Add items';
@@ -249,10 +258,13 @@ function syncAll() {
     b.setAttribute('aria-pressed', String(Number(b.dataset.count) === state.pickerCount));
   }
   pickers.forEach(syncPicker);
+  const first = listFor(0);
+  $('#present-info').textContent = two ? '' : `${first.name} · ${$('.count', pickers[0].el).textContent}`;
   updatePair();
   renderHistory();
   for (const b of document.querySelectorAll('.topbar button, .picker select, .edit-btn')) b.disabled = busy;
   $('#spin-both').disabled = busy;
+  $('#fullscreen-btn').disabled = false;   // fine to change mid-spin
   $('#rules-note').disabled = busy;
 }
 
@@ -371,7 +383,8 @@ async function spin(indices) {
     p.result.classList.add('is-ticking');
   }
 
-  const duration = pickDuration();
+  // Reduced motion (a device setting): a short spin, straight to the result.
+  const duration = reduceMotion.matches ? 600 : pickDuration();
   if (moving.length) await Promise.all(moving.map(({ p, idx }) => p.instance.spin(idx, duration)));
 
   // 3. Record the results
@@ -404,6 +417,7 @@ function spinAll() {
  * Result display
  * ════════════════════════════════════════════════════════════════════ */
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const overlay = $('#result-overlay');
 const resultOpen = () => !overlay.hidden;
 let focusBeforeResult = null;
@@ -900,10 +914,20 @@ for (const b of document.querySelectorAll('button[data-theme]')) {
 for (const b of document.querySelectorAll('button[data-skin]')) {
   b.addEventListener('click', () => {
     state.skin = b.dataset.skin;
+    state.skinChosen = true;
     save();
     applyTheme();
+    loadSkinFont();
     fillSettings();
   });
+}
+
+/** The wheel and roller draw text themselves, so redraw once the look's font has loaded. */
+function loadSkinFont() {
+  const face = { signature: 'italic 800 24px Archivo', clay: '600 24px Fredoka' }[state.skin];
+  if (face && document.fonts && document.fonts.load) {
+    document.fonts.load(face).then(redrawPickers).catch(() => {});
+  }
 }
 
 /** Re-draws every picker (after the look changes or the font loads). */
@@ -922,7 +946,7 @@ function applyTheme() {
   else root.dataset.theme = state.theme;
   const dark = state.theme === 'dark'
     || (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const bar = state.skin === 'clay' ? ['#2A1D1A', '#FBEFE3'] : ['#0B1120', '#EEF2F7'];
+  const bar = { signature: ['#120512', '#2B0B2B'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
   $('meta[name="theme-color"]').content = dark ? bar[0] : bar[1];
 }
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -934,14 +958,80 @@ for (const dlg of [listsDialog, settingsDialog, rulesDialog]) {
 }
 
 /* ════════════════════════════════════════════════════════════════════
+ * Lesson view and teacher view
+ *   Lesson view: just the picker and its button, for the class to see.
+ *   Teacher view: every control. Switching keeps lists, results and history.
+ * ════════════════════════════════════════════════════════════════════ */
+
+const viewBtn = $('#view-toggle');
+function setView(view) {
+  state.view = view;
+  save();
+  applyView();
+}
+function applyView() {
+  const teacher = state.view === 'teacher';
+  if (!teacher) pickers.forEach(closeEditorQuietly);
+  document.documentElement.dataset.view = state.view;
+  // The second word hides on small phones (css .vb-more); the full name stays for screen readers
+  viewBtn.innerHTML = teacher ? 'Lesson <span class="vb-more">view</span>' : 'Teacher <span class="vb-more">controls</span>';
+  viewBtn.setAttribute('aria-label', teacher ? 'Lesson view' : 'Teacher controls');
+  viewBtn.setAttribute('aria-pressed', String(teacher));
+  syncAll();
+}
+function closeEditorQuietly(p) {
+  if (!p.editing) return;
+  commitEditor(p);
+  p.editing = false;
+}
+viewBtn.addEventListener('click', () => setView(state.view === 'teacher' ? 'present' : 'teacher'));
+wideQuery.addEventListener('change', () => syncAll());
+
+// Full screen where the browser allows it (not on iPhone; the lesson view
+// works without it).
+const fsBtn = $('#fullscreen-btn');
+const docEl = document.documentElement;
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (docEl.requestFullscreen || docEl.webkitRequestFullscreen) {
+  fsBtn.hidden = false;
+  fsBtn.addEventListener('click', () => {
+    if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else {
+      const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      Promise.resolve(req.call(docEl)).catch(() => {});
+    }
+  });
+  const updateFs = () => {
+    const on = !!fsElement();
+    fsBtn.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+    fsBtn.title = on ? 'Leave full screen' : 'Full screen';
+    fsBtn.setAttribute('aria-pressed', String(on));
+  };
+  document.addEventListener('fullscreenchange', updateFs);
+  document.addEventListener('webkitfullscreenchange', updateFs);
+}
+
+/* ════════════════════════════════════════════════════════════════════
  * Keyboard: space spins (or closes the result), Escape closes the result
  * ════════════════════════════════════════════════════════════════════ */
 
+// Is the teacher moving around with the keyboard (Tab / arrows) or tapping?
+let navByKeys = false;
+document.addEventListener('pointerdown', () => { navByKeys = false; }, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' || e.key.startsWith('Arrow')) navByKeys = true;
+}, true);
+
 document.addEventListener('keydown', (e) => {
   if (listsDialog.open || settingsDialog.open || rulesDialog.open) return;
-  const tag = e.target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const t = e.target;
+  const tag = t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
   if (e.key === ' ' || e.code === 'Space') {
+    // A button reached with the keyboard (Tab) keeps its own space bar action.
+    // After a tap or click, space still spins.
+    const ownButton = tag === 'BUTTON' && navByKeys && !t.matches('.spin-btn, #spin-both, #result-close');
+    if (ownButton && !resultOpen()) return;
     e.preventDefault();
     if (e.repeat) return;
     if (resultOpen()) closeResult();
@@ -958,11 +1048,8 @@ document.addEventListener('keydown', (e) => {
 sound.setEnabled(state.sound);
 $('#app-version').textContent = `Spin Matrix version ${APP_VERSION}`;
 applyTheme();
-syncAll();
-// The wheel and roller draw text themselves, so redraw once the clay font has loaded.
-if (document.fonts && document.fonts.load) {
-  document.fonts.load('600 24px Fredoka').then(redrawPickers).catch(() => {});
-}
+applyView();
+loadSkinFont();
 
 /*
  * Offline support and updates. The service worker (sw.js) loads fresh files

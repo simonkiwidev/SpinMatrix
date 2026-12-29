@@ -20,7 +20,14 @@ import {
 const CLAY = {
   housing: '#EE8467', housingDark: '#D9654A',
   rows: ['#FFF6EA', '#FADBC4'], text: '#3B2420', divider: '#E7B99C',
-  frame: '#F7C948', frameEdge: '#B97A1C', arrow: '#F7C948'
+  frame: '#F7C948', frameEdge: '#B97A1C', arrow: '#F7C948', shade: '217,101,74'
+};
+
+// Signature look: a plum reel housing, rows alternating plum and cream
+// (from bandColours), and a yellow window frame like the SPIN cap.
+const SIGNATURE = {
+  housing: '#4A1847', housingDark: '#2B0B2B', empty: '#FFF2D9', divider: '#2B0B2B',
+  frame: '#FFDC00', frameEdge: '#2B0B2B', arrow: '#FFDC00', shade: '43,11,43'
 };
 
 const VISIBLE_ROWS = 5;   // odd, so one row sits exactly in the middle
@@ -57,13 +64,14 @@ export function createRoller(host, { onTick } = {}) {
     g.clearRect(0, 0, W, H);
 
     const clay = skinName === 'clay';
+    const look = clay ? CLAY : skinName === 'signature' ? SIGNATURE : null;
     // Reel housing
     const r = W * 0.05;
-    if (clay) {
+    if (look) {
       const hg = g.createLinearGradient(0, 0, W, 0);
-      hg.addColorStop(0, CLAY.housingDark);
-      hg.addColorStop(0.5, CLAY.housing);
-      hg.addColorStop(1, CLAY.housingDark);
+      hg.addColorStop(0, look.housingDark);
+      hg.addColorStop(0.5, look.housing);
+      hg.addColorStop(1, look.housingDark);
       g.fillStyle = hg;
     } else {
       g.fillStyle = INK;
@@ -110,14 +118,14 @@ export function createRoller(host, { onTick } = {}) {
           g.restore();
         }
         // Divider line under every row
-        g.fillStyle = clay ? CLAY.divider : INK;
+        g.fillStyle = look ? look.divider : INK;
         g.fillRect(reelX, y + rowH - Math.max(1, dpr), reelW, Math.max(2, 2 * dpr));
         g.fillStyle = col.fg;
-        const text = fitCanvasText(g, items[idx], reelW * 0.88, font, 12 * dpr, clay ? currentSkin().weight : 800);
+        const text = fitCanvasText(g, items[idx], reelW * 0.88, font, 12 * dpr, look ? currentSkin().weight : 800);
         g.fillText(text, reelX + reelW / 2, y + rowH / 2);
       }
     } else {
-      g.fillStyle = clay ? CLAY.rows[0] : '#E2E8F0';
+      g.fillStyle = clay ? CLAY.rows[0] : look ? look.empty : '#E2E8F0';
       g.fillRect(reelX, 0, reelW, H);
     }
 
@@ -125,8 +133,8 @@ export function createRoller(host, { onTick } = {}) {
     const shade = (y0, y1) => {
       const grad = g.createLinearGradient(0, y0, 0, y1);
       // Sporty fades to dark; clay curves away into soft coral
-      grad.addColorStop(0, clay ? 'rgba(217,101,74,0.75)' : 'rgba(15,23,42,0.85)');
-      grad.addColorStop(1, clay ? 'rgba(217,101,74,0)' : 'rgba(15,23,42,0)');
+      grad.addColorStop(0, look ? `rgba(${look.shade},0.75)` : 'rgba(15,23,42,0.85)');
+      grad.addColorStop(1, look ? `rgba(${look.shade},0)` : 'rgba(15,23,42,0)');
       g.fillStyle = grad;
       g.fillRect(reelX, Math.min(y0, y1), reelW, Math.abs(y1 - y0));
     };
@@ -136,8 +144,8 @@ export function createRoller(host, { onTick } = {}) {
 
     // Centre window
     const lw = Math.max(3, W * 0.014);
-    if (clay) {
-      // Chunky yellow clay frame with a darker edge
+    if (look) {
+      // Chunky yellow frame with a darker edge
       const fx = reelX - lw;
       const fy = mid - rowH / 2 - lw * 0.4;
       const fw = reelW + lw * 2;
@@ -149,11 +157,11 @@ export function createRoller(host, { onTick } = {}) {
       };
       path();
       g.lineWidth = lw * 3.4;
-      g.strokeStyle = CLAY.frameEdge;
+      g.strokeStyle = look.frameEdge;
       g.stroke();
       path();
       g.lineWidth = lw * 2.2;
-      g.strokeStyle = CLAY.frame;
+      g.strokeStyle = look.frame;
       g.stroke();
     } else {
       // Thick dark frame with a white inner line
@@ -173,10 +181,10 @@ export function createRoller(host, { onTick } = {}) {
       g.lineTo(x, mid - a * 0.6);
       g.lineTo(x, mid + a * 0.6);
       g.closePath();
-      g.fillStyle = clay ? CLAY.arrow : '#FACC15';
+      g.fillStyle = look ? look.arrow : '#FACC15';
       g.fill();
       g.lineWidth = Math.max(2, W * 0.006);
-      g.strokeStyle = clay ? CLAY.frameEdge : '#FFFFFF';
+      g.strokeStyle = look ? look.frameEdge : '#FFFFFF';
       g.lineJoin = 'round';
       g.stroke();
     };

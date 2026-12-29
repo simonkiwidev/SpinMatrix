@@ -189,10 +189,10 @@
 
 /* ── Top bar ───────────────────────────────────────────────── */
 [data-skin="clay"] .brand h1 { font-weight: 700; letter-spacing: .02em; }
-[data-skin="clay"] .brand img { filter: drop-shadow(0 3px 4px rgba(176, 96, 64, .25)); }
+[data-skin="clay"] .brand-mark { --brand-mark: var(--coral); }
 @media (max-width: 599px) {
   [data-skin="clay"] .topbar { justify-content: center; padding-bottom: .25rem; }
-  [data-skin="clay"] .brand img { width: 36px; height: 36px; }
+  [data-skin="clay"] .brand-mark { width: 36px; height: 36px; }
   [data-skin="clay"] .topbar-actions { justify-content: center; gap: .4rem; }
   [data-skin="clay"] .topbar-actions .btn,
   [data-skin="clay"] .topbar-actions .seg-toggle button { min-height: 44px; padding: .3em .85em; font-size: .95rem; }

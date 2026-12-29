@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#FBEFE3",
-  "theme_color": "#FBEFE3",
+  "background_color": "#F0DDBB",
+  "theme_color": "#2B0B2B",
   "lang": "en-GB",
   "categories": ["education", "utilities"],
   "icons": [
