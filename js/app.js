@@ -14,7 +14,7 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '9';
+export const APP_VERSION = '10';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
