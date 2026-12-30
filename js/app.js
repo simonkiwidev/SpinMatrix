@@ -14,7 +14,7 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '10';
+export const APP_VERSION = '11';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -921,6 +921,44 @@ for (const b of document.querySelectorAll('button[data-skin]')) {
     fillSettings();
   });
 }
+
+/* ── Backup and restore (Settings) ── */
+const backupStatus = $('#backup-status');
+$('#backup-save').addEventListener('click', () => {
+  const data = JSON.stringify(store.makeBackup(state), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `spin-matrix-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  backupStatus.textContent = `Saved ${plural(state.lists.length, 'list')} to a backup file (check your Downloads or Files).`;
+});
+$('#backup-load').addEventListener('click', () => $('#backup-file').click());
+$('#backup-file').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';   // so the same file can be picked again
+  if (!file) return;
+  let backup = null;
+  try { backup = store.readBackup(JSON.parse(await file.text())); } catch (err) { backup = null; }
+  if (!backup) {
+    backupStatus.textContent = "That file isn't a Spin Matrix backup. Nothing was changed.";
+    return;
+  }
+  const ok = window.confirm(`Restore ${plural(backup.lists.length, 'list')} and ${plural(backup.rules.length, 'rule')} from this backup?\n\nThis replaces the lists and rules on this device.`);
+  if (!ok) {
+    backupStatus.textContent = 'Restore cancelled. Nothing was changed.';
+    return;
+  }
+  pickers.forEach(closeEditorQuietly);
+  Object.assign(state, backup);
+  pickers.forEach((p) => { p.lastResult = null; p.holdRender = false; });
+  save();
+  syncAll();
+  backupStatus.textContent = `Restored ${plural(backup.lists.length, 'list')} and ${plural(backup.rules.length, 'rule')}.`;
+});
 
 /** The wheel and roller draw text themselves, so redraw once the look's font has loaded. */
 function loadSkinFont() {

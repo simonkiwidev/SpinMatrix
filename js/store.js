@@ -124,6 +124,28 @@ function sanitize(raw) {
   };
 }
 
+/* ── Backup files: lists, rules and which list each picker shows ── */
+const BACKUP_KIND = 'spin-matrix-backup';
+
+export function makeBackup(state) {
+  return {
+    kind: BACKUP_KIND,
+    version: 1,
+    saved: new Date().toISOString(),
+    lists: state.lists,
+    rules: state.rules,
+    pickers: state.pickers,
+    pickerCount: state.pickerCount
+  };
+}
+
+/** Checks a parsed backup file. Returns the tidied-up parts, or null if it isn't a Spin Matrix backup. */
+export function readBackup(raw) {
+  if (!raw || raw.kind !== BACKUP_KIND || !Array.isArray(raw.lists) || !raw.lists.length) return null;
+  const clean = sanitize(raw);
+  return { lists: clean.lists, rules: clean.rules, pickers: clean.pickers, pickerCount: clean.pickerCount };
+}
+
 export function load() {
   try {
     return sanitize(JSON.parse(localStorage.getItem(KEY)));

@@ -4,7 +4,7 @@ A random picker web app for PE lessons: enter a list, spin, and it picks one.
 Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 
 - Plain HTML/CSS/JS, no framework, no build step
-- Hosted as the Cloudflare Worker `spin-matrix` (static assets, see `wrangler.jsonc`)
+- Hosted as the Cloudflare Worker `spinmatrix` (static assets, see `wrangler.jsonc`)
 - Every push to `main` deploys via Cloudflare Builds
 - Data is stored on the device in `localStorage`
 
@@ -17,6 +17,7 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | `css/signature.css` | The Signature look (default): cream paper, plum, yellow SPIN buzzer |
 | `css/clay.css` | The Clay look: colours, puffy buttons, mystery box, card backs |
 | `fonts/` | Archivo (Signature) and Fredoka (Clay) fonts, bundled for offline use (SIL Open Font License: `OFL-Archivo.txt`, `OFL.txt`) |
+| `splash/` | Loading screens for iPad and iPhone home-screen apps (one per screen size and orientation) |
 | `img/` | Paper texture (Signature) and Clay artwork: mystery box (closed/open), card back |
 | `js/app.js` | Main controller: pickers, spinning, results, history, lists, settings |
 | `js/store.js` | Saved data (localStorage) and list helpers |
