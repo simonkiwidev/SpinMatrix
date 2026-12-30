@@ -13,7 +13,7 @@
  *   pickers: [{ listId, style }, { listId, style }],
  *   spin: { seconds, random, min, max },     // seconds, 1 to 10
  *   celebrate: bool, sound: bool, theme: 'auto' | 'light' | 'dark',
- *   skin: 'graphite' | 'signature' | 'clay' | 'sporty'   (the look), skinChosen: bool,
+ *   skin: 'blush' | 'graphite' | 'signature' | 'clay' | 'sporty'   (the look), skinChosen: bool,
  *   view: 'present' | 'teacher'   (lesson view with just the picker, or all controls),
  *   rules: [ see js/rules.js ]
  * }
@@ -40,17 +40,23 @@ export function makeList(name, items = []) {
   return { id: uid(), name, items, removePicked: false, picked: [] };
 }
 
+// The starter names (new installs). OLD_DEFAULT_NAMES were the first ones:
+// a list still holding exactly those is updated to the new ones once.
+const DEFAULT_NAMES = ['Alex', 'Sam', 'Riley', 'Mia', 'Charlie', 'Noah', 'Harper', 'Jamie', 'Ava', 'Leo'];
+const OLD_DEFAULT_NAMES = ['Ava', 'Ben', 'Chloe', 'Dev', 'Ella', 'Finn', 'Grace', 'Harry', 'Isla', 'Jack', 'Kai', 'Lily'];
+// Bumped when a redesign needs a one-off tidy of saved settings (see sanitize)
+const DESIGN = 2;
+const SKIN_NAMES = ['blush', 'graphite', 'signature', 'clay', 'sporty'];
+
 function defaults() {
-  const names = makeList('My class', [
-    'Ava', 'Ben', 'Chloe', 'Dev', 'Ella', 'Finn',
-    'Grace', 'Harry', 'Isla', 'Jack', 'Kai', 'Lily'
-  ]);
+  const names = makeList('My class', DEFAULT_NAMES.slice());
   const warmups = makeList('Warm-up exercises', [
     'Star jumps', 'Burpees', 'Squats', 'Lunges',
     'Mountain climbers', 'High knees', 'Plank (20 s)', 'Sprint to the cone'
   ]);
   return {
     version: 1,
+    design: DESIGN,
     lists: [names, warmups],
     pickerCount: 1,
     pickers: [
@@ -61,7 +67,7 @@ function defaults() {
     celebrate: true,
     sound: false,
     theme: 'auto',
-    skin: 'graphite',
+    skin: 'blush',
     skinChosen: false,
     view: 'present',
     rules: []
@@ -100,9 +106,23 @@ function sanitize(raw) {
     };
   });
 
+  // One-off tidy for saves from before the Blush redesign: the pickers go
+  // back to the Wheel, and an untouched starter list gets the new names.
+  const before = raw.design !== DESIGN;
+  if (before) {
+    for (const p of pickers) p.style = 'wheel';
+    for (const l of lists) {
+      if (l.items.length === OLD_DEFAULT_NAMES.length && l.items.every((v, i) => v === OLD_DEFAULT_NAMES[i])) {
+        l.items = DEFAULT_NAMES.slice();
+        l.picked = [];
+      }
+    }
+  }
+
   const s = raw.spin || {};
   return {
     version: 1,
+    design: DESIGN,
     lists,
     pickerCount: raw.pickerCount === 2 ? 2 : 1,
     pickers,
@@ -115,9 +135,9 @@ function sanitize(raw) {
     celebrate: raw.celebrate !== false,
     sound: raw.sound === true,
     theme: ['light', 'dark'].includes(raw.theme) ? raw.theme : 'auto',
-    // Graphite is the default look. Sporty was always picked on purpose, so it
-    // stays; Signature and Clay (earlier defaults) stay only if picked in Settings.
-    skin: raw.skin === 'sporty' || (['clay', 'signature', 'graphite'].includes(raw.skin) && raw.skinChosen) ? raw.skin : 'graphite',
+    // Blush is the default look. Sporty was always picked on purpose, so it
+    // stays; the other looks (earlier defaults) stay only if picked in Settings.
+    skin: raw.skin === 'sporty' || (SKIN_NAMES.includes(raw.skin) && raw.skinChosen) ? raw.skin : 'blush',
     skinChosen: !!raw.skinChosen,
     view: raw.view === 'teacher' ? 'teacher' : 'present',
     rules: sanitizeRules(raw.rules, new Set(lists.map((l) => l.id)))
@@ -142,7 +162,7 @@ export function makeBackup(state) {
 /** Checks a parsed backup file. Returns the tidied-up parts, or null if it isn't a Spin Matrix backup. */
 export function readBackup(raw) {
   if (!raw || raw.kind !== BACKUP_KIND || !Array.isArray(raw.lists) || !raw.lists.length) return null;
-  const clean = sanitize(raw);
+  const clean = sanitize({ ...raw, design: DESIGN });   // a restore isn't a redesign: no tidy
   return { lists: clean.lists, rules: clean.rules, pickers: clean.pickers, pickerCount: clean.pickerCount };
 }
 

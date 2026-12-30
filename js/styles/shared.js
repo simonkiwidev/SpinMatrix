@@ -36,7 +36,20 @@ const SKINS = {
     mid: '#8B7783',
     midText: '#121212'
   },
-  // Graphite (default): the Signature wheel with graphite in place of plum.
+  // Blush (default): cream and berry wedges in a chunky soft serif; with an
+  // odd count, one mid "bridge" wedge with black text (plain, no stripes).
+  blush: {
+    font: '"Fraunces Soft", Georgia, "Times New Roman", serif',
+    weight: '800',
+    light: ['#FFF2DB'],
+    dark: ['#41152D'],
+    lightText: '#321128',
+    darkText: '#FFF2DB',
+    mid: '#8F7788',
+    midText: '#121212',
+    plainMid: true
+  },
+  // Graphite: the Signature wheel with graphite in place of plum.
   graphite: {
     font: '"Archivo", "Arial Narrow", Arial, Helvetica, sans-serif',
     weight: 'italic 800',
@@ -58,10 +71,10 @@ const SKINS = {
     mid: '#9C6B5A'
   }
 };
-let skin = SKINS.graphite;
-export let skinName = 'graphite';
+let skin = SKINS.blush;
+export let skinName = 'blush';
 export function setSkin(name) {
-  skinName = SKINS[name] ? name : 'graphite';
+  skinName = SKINS[name] ? name : 'blush';
   skin = SKINS[skinName];
 }
 export const currentSkin = () => skin;
@@ -76,7 +89,7 @@ export const easeOut = (t) => 1 - Math.pow(1 - t, 4);
  * so it gets a mid tone plus stripes instead.
  */
 export function bandColours(i, n) {
-  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: skin.mid, fg: skin.midText || skin.darkText, striped: true };
+  if (n > 1 && n % 2 === 1 && i === n - 1) return { bg: skin.mid, fg: skin.midText || skin.darkText, striped: !skin.plainMid };
   return i % 2 === 0
     ? { bg: skin.light[(i / 2) % skin.light.length], fg: skin.lightText }
     : { bg: skin.dark[((i - 1) / 2) % skin.dark.length], fg: skin.darkText };

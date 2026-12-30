@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-skin="graphite" data-view="present">
+<html lang="en-GB" data-skin="blush" data-view="present">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Spin Matrix</title>
   <meta name="description" content="A random picker for PE lessons: enter a list, spin, and it picks one.">
-  <meta name="theme-color" content="#292929">
+  <meta name="theme-color" content="#EFD9E9">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -46,18 +46,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Spin Matrix">
-  <link rel="preload" href="fonts/archivo-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/clay.css">
   <link rel="stylesheet" href="css/signature.css">
   <link rel="stylesheet" href="css/graphite.css">
+  <link rel="stylesheet" href="css/blush.css">
   <script>
     // Apply the saved look and view before the page draws, so it doesn't
     // flash. (Same rules as js/store.js.)
     try {
       var saved = JSON.parse(localStorage.getItem('spinMatrix.v1'));
       var root = document.documentElement;
-      if (saved && (saved.skin === 'sporty' || (['clay', 'signature', 'graphite'].includes(saved.skin) && saved.skinChosen))) root.dataset.skin = saved.skin;
+      if (saved && (saved.skin === 'sporty' || (['blush', 'graphite', 'signature', 'clay'].includes(saved.skin) && saved.skinChosen))) root.dataset.skin = saved.skin;
       if (saved && saved.view === 'teacher') root.dataset.view = 'teacher';
     } catch (e) {}
   </script>
@@ -104,6 +105,17 @@
       <button type="button" class="btn btn-small rules-note" id="rules-note" hidden></button>
     </div>
 
+    <!-- Blush teacher view: sound switch and the last pick (hidden in other looks) -->
+    <div class="stage-foot" id="stage-foot">
+      <button type="button" class="sound-switch" id="sound-switch" role="switch" aria-checked="false">
+        <svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+        <span>Sound</span>
+        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        <span class="switch-state" aria-hidden="true">Off</span>
+      </button>
+      <p class="last-pick">Last pick: <strong id="last-pick">–</strong></p>
+    </div>
+
     <!-- History of picks this session -->
     <section class="history" aria-labelledby="history-title">
       <div class="history-head">
@@ -119,6 +131,13 @@
   <!-- ── Picker panel template ──────────────────────────────── -->
   <template id="picker-tpl">
     <section class="picker">
+      <!-- Blush teacher view: the headline and a summary of the list (hidden in other looks) -->
+      <h2 class="whos-next">Who’s <span class="ul">next?</span></h2>
+      <div class="picker-summary">
+        <p class="summary-title"><span class="summary-name"></span> <span class="summary-count"></span></p>
+        <button type="button" class="btn-link summary-edit">Edit</button>
+        <p class="summary-items"></p>
+      </div>
       <div class="picker-head">
         <span class="picker-num" aria-hidden="true"></span>
         <label class="field">
@@ -172,7 +191,10 @@
     <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <p class="result-kicker" id="result-title">Result</p>
       <div class="result-body" id="result-body"></div>
-      <button type="button" class="btn btn-done" id="result-close">Done</button>
+      <div class="result-actions">
+        <button type="button" class="btn btn-done" id="result-close">Done</button>
+        <button type="button" class="btn btn-spin btn-again" id="result-again">Spin again</button>
+      </div>
     </div>
   </div>
 
@@ -319,6 +341,7 @@
       <fieldset>
         <legend>Appearance</legend>
         <div class="seg-toggle" role="group" aria-label="Look">
+          <button type="button" data-skin="blush">Blush</button>
           <button type="button" data-skin="graphite">Graphite</button>
           <button type="button" data-skin="signature">Plum</button>
           <button type="button" data-skin="clay">Clay</button>

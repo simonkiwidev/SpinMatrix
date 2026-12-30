@@ -7,7 +7,7 @@
  *
  * Bump CACHE_VERSION (and APP_VERSION in js/app.js) on every release.
  */
-const CACHE_VERSION = 'spin-matrix-v12';
+const CACHE_VERSION = 'spin-matrix-v13';
 const NETWORK_TIMEOUT_MS = 4000;   // after this, use the saved copy (slow gym wifi)
 
 const APP_SHELL = [
@@ -17,6 +17,14 @@ const APP_SHELL = [
   'css/clay.css',
   'css/signature.css',
   'css/graphite.css',
+  'css/blush.css',
+  'fonts/fraunces-soft-latin.woff2',
+  'fonts/fraunces-soft-latin-ext.woff2',
+  'fonts/archivo-latin-800-normal.woff2',
+  'img/blush-paper.webp',
+  'icons/blush-hub.webp',
+  'icons/blush-pinwheel.webp',
+  'icons/blush-pointer.svg',
   'fonts/archivo-latin-500-normal.woff2',
   'fonts/archivo-latin-700-normal.woff2',
   'fonts/archivo-latin-800-italic.woff2',

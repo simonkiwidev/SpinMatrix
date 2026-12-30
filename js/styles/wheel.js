@@ -86,10 +86,11 @@ export function createWheel(host, { onTick } = {}) {
     const c = size / 2;
     const R = c * 0.985;
     const clay = skinName === 'clay';
-    const sig = skinName === 'signature' || skinName === 'graphite';   // same ivory hardware
+    const blush = skinName === 'blush';
+    const sig = skinName === 'signature' || skinName === 'graphite' || blush;   // ivory hardware
     // Clay: a thick peach rim with studs. Signature: an ivory cast rim.
     // Sporty: a thin dark rim.
-    const rimW = clay ? size * 0.065 : sig ? size * 0.05 : Math.max(2, size * 0.02);
+    const rimW = clay ? size * 0.065 : blush ? size * 0.046 : sig ? size * 0.05 : Math.max(2, size * 0.02);
     const rr = R - rimW;   // radius inside the rim
     g.translate(c, c);
 
@@ -100,6 +101,16 @@ export function createWheel(host, { onTick } = {}) {
       grad.addColorStop(0, '#E9A988');
       grad.addColorStop(0.35, '#F6CDB4');
       grad.addColorStop(1, '#EDB596');
+      g.fillStyle = grad;
+    } else if (blush) {
+      // A rounded enamel tube: a shaded lip where it meets the face, a bright
+      // crest, then warm shade on the outside.
+      const grad = g.createRadialGradient(0, 0, rr, 0, 0, R);
+      grad.addColorStop(0, '#C9AD8E');
+      grad.addColorStop(0.12, '#EBD9BC');
+      grad.addColorStop(0.42, '#FFF8EA');
+      grad.addColorStop(0.7, '#FFF0D5');
+      grad.addColorStop(1, '#D8C1A2');
       g.fillStyle = grad;
     } else if (sig) {
       // Rounded ivory rim: shadowed where it meets the face, bright on its
@@ -137,7 +148,7 @@ export function createWheel(host, { onTick } = {}) {
     if (!n) {
       g.beginPath();
       g.arc(0, 0, rr, 0, TAU);
-      g.fillStyle = clay ? '#FFF6EA' : sig ? '#FFF2D9' : '#E2E8F0';
+      g.fillStyle = clay ? '#FFF6EA' : blush ? '#FFF2DB' : sig ? '#FFF2D9' : '#E2E8F0';
       g.fill();
       return;
     }
@@ -164,8 +175,23 @@ export function createWheel(host, { onTick } = {}) {
     if (sig) {
       // No spokes: the light and dark wedges meet directly, as in the design.
       // A thin dark line where the face sinks into the rim.
-      g.strokeStyle = skinName === 'graphite' ? 'rgba(41,41,41,0.45)' : 'rgba(53,12,50,0.45)';
+      g.strokeStyle = skinName === 'graphite' ? 'rgba(41,41,41,0.45)' : blush ? 'rgba(65,21,45,0.5)' : 'rgba(53,12,50,0.45)';
       g.lineWidth = Math.max(1, size * 0.004);
+      if (blush && n > 1 && n % 2 === 1) {
+        // Odd count: thin dark edges round the plain bridge wedge, so it reads
+        // as its own wedge without relying on colour.
+        g.save();
+        g.strokeStyle = 'rgba(18,18,18,0.6)';
+        g.lineWidth = Math.max(1, size * 0.003);
+        g.beginPath();
+        for (const k of [n - 1, n]) {
+          const a = -Math.PI / 2 + k * seg;
+          g.moveTo(0, 0);
+          g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        g.stroke();
+        g.restore();
+      }
       g.beginPath();
       g.arc(0, 0, rr, 0, TAU);
       g.stroke();

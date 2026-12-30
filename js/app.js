@@ -14,11 +14,12 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '12';
+export const APP_VERSION = '13';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const state = store.load();
+store.save(state);   // keep any one-off tidy from load (e.g. after a redesign)
 let history = store.loadHistory();
 let busy = false;            // true while a spin is running (one spin action at a time)
 
@@ -67,6 +68,10 @@ function createPickerPanel(index) {
     value: $('.result-value', el),
     spinBtn: $('.spin-btn', el),
     editBtn: $('.edit-btn', el),
+    summaryName: $('.summary-name', el),
+    summaryCount: $('.summary-count', el),
+    summaryItems: $('.summary-items', el),
+    summaryEdit: $('.summary-edit', el),
     editor: $('.editor', el),
     editorName: $('.editor-name', el),
     editorItems: $('.editor-items', el),
@@ -113,6 +118,7 @@ function createPickerPanel(index) {
 
   // Quick editor
   p.editBtn.addEventListener('click', () => (p.editing ? closeEditor(p) : openEditor(p)));
+  p.summaryEdit.addEventListener('click', () => (p.editing ? closeEditor(p) : openEditor(p)));
   p.editorItems.addEventListener('input', () => {
     clearTimeout(p.editTimer);
     p.editTimer = setTimeout(() => commitEditor(p), 300);
@@ -153,7 +159,8 @@ function closeEditor(p) {
   commitEditor(p);
   p.editing = false;
   syncAll();
-  p.editBtn.focus();
+  // Back to whichever Edit control is on screen (Blush uses the summary's link)
+  (p.editBtn.offsetParent ? p.editBtn : p.summaryEdit).focus();
 }
 
 function fillEditorFor(p) {
@@ -237,6 +244,14 @@ function syncPicker(p) {
   p.resetBtn.hidden = !(list.removePicked && list.picked.length) || allPicked;
   p.hint.textContent = (!showEmpty && p.instance.hint) || '';
   p.hint.hidden = !p.hint.textContent || p.editing;
+  // Blush teacher view: list name, count and the names, with an Edit link
+  p.summaryName.textContent = list.name;
+  p.summaryCount.textContent = list.removePicked
+    ? `(${items.length} of ${list.items.length} left)`
+    : `(${list.items.length})`;
+  p.summaryItems.textContent = list.items.length ? list.items.join(', ') : 'No items yet.';
+  p.summaryEdit.textContent = p.editing ? 'Done' : 'Edit';
+  p.summaryEdit.setAttribute('aria-label', p.editing ? `Done editing ${list.name}` : `Edit ${list.name}`);
   p.spinBtn.textContent = def.verb;   // Spin / Roll / Pick / Draw
   p.spinBtn.disabled = busy || showEmpty;
 }
@@ -319,8 +334,10 @@ function onTick(p, item) {
  * Spins the given pickers (by index) together and shows the combined result.
  * spin([0]) spins picker 1, spin([0, 1]) is "Spin both".
  */
+let lastSpin = [0];
 async function spin(indices) {
   if (busy || resultOpen()) return;
+  lastSpin = indices;
   sound.unlock();   // must happen during the tap / key press
 
   const active = indices.map((i) => pickers[i]).filter((p) => !p.el.hidden);
@@ -474,6 +491,7 @@ function closeResult() {
 }
 
 $('#result-close').addEventListener('click', closeResult);
+$('#result-again').addEventListener('click', () => { closeResult(); spin(lastSpin); });
 overlay.addEventListener('click', (e) => { if (e.target === overlay) closeResult(); });
 
 /* ════════════════════════════════════════════════════════════════════
@@ -487,6 +505,7 @@ function addHistory(parts) {
 }
 
 function renderHistory() {
+  $('#last-pick').textContent = history.length ? history[0].parts.map((x) => x.item).join(' → ') : '–';
   const ol = $('#history-list');
   ol.replaceChildren(...history.map((h) => {
     const li = document.createElement('li');
@@ -895,12 +914,30 @@ $('#opt-celebrate').addEventListener('change', (e) => {
   state.celebrate = e.target.checked;
   save();
 });
+/* Blush footer: a sound switch (same setting as in Settings) */
+const soundSwitch = $('#sound-switch');
+function syncSoundSwitch() {
+  soundSwitch.setAttribute('aria-checked', String(state.sound));
+  $('.switch-state', soundSwitch).textContent = state.sound ? 'On' : 'Off';
+}
+soundSwitch.addEventListener('click', () => {
+  state.sound = !state.sound;
+  save();
+  sound.setEnabled(state.sound);
+  sound.unlock();
+  if (state.sound) sound.ding();
+  $('#opt-sound').checked = state.sound;
+  syncSoundSwitch();
+});
+syncSoundSwitch();
+
 $('#opt-sound').addEventListener('change', (e) => {
   state.sound = e.target.checked;
   sound.setEnabled(state.sound);
   sound.unlock();
   sound.ding();   // play a sample so you know it works
   save();
+  syncSoundSwitch();
 });
 for (const b of document.querySelectorAll('button[data-theme]')) {
   b.addEventListener('click', () => {
@@ -962,7 +999,7 @@ $('#backup-file').addEventListener('change', async (e) => {
 
 /** The wheel and roller draw text themselves, so redraw once the look's font has loaded. */
 function loadSkinFont() {
-  const face = { graphite: 'italic 800 24px Archivo', signature: 'italic 800 24px Archivo', clay: '600 24px Fredoka' }[state.skin];
+  const face = { blush: '800 24px "Fraunces Soft"', graphite: 'italic 800 24px Archivo', signature: 'italic 800 24px Archivo', clay: '600 24px Fredoka' }[state.skin];
   if (face && document.fonts && document.fonts.load) {
     document.fonts.load(face).then(redrawPickers).catch(() => {});
   }
@@ -984,7 +1021,7 @@ function applyTheme() {
   else root.dataset.theme = state.theme;
   const dark = state.theme === 'dark'
     || (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const bar = { graphite: ['#141414', '#292929'], signature: ['#120512', '#2B0B2B'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
+  const bar = { blush: ['#1E0815', '#EFD9E9'], graphite: ['#141414', '#292929'], signature: ['#120512', '#2B0B2B'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
   $('meta[name="theme-color"]').content = dark ? bar[0] : bar[1];
 }
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -1068,7 +1105,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === ' ' || e.code === 'Space') {
     // A button reached with the keyboard (Tab) keeps its own space bar action.
     // After a tap or click, space still spins.
-    const ownButton = tag === 'BUTTON' && navByKeys && !t.matches('.spin-btn, #spin-both, #result-close');
+    const ownButton = tag === 'BUTTON' && navByKeys && !t.matches('.spin-btn, #spin-both, #result-close, #result-again');
     if (ownButton && !resultOpen()) return;
     e.preventDefault();
     if (e.repeat) return;

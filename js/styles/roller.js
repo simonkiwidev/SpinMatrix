@@ -25,6 +25,10 @@ const CLAY = {
 
 // Signature look: a plum reel housing, rows alternating plum and cream
 // (from bandColours), and a yellow window frame like the SPIN cap.
+const BLUSH = {
+  housing: '#4E1838', housingDark: '#2F0D21', empty: '#FFF2DB', divider: '#2F0D21',
+  frame: '#FFF0D5', frameEdge: '#C9AD8E', arrow: '#D64737', shade: '47,13,33'
+};
 const GRAPHITE = {
   housing: '#3A3A3A', housingDark: '#1F1F1F', empty: '#FFF2D9', divider: '#292929',
   frame: '#FFDC00', frameEdge: '#292929', arrow: '#FFDC00', shade: '41,41,41'
@@ -68,7 +72,7 @@ export function createRoller(host, { onTick } = {}) {
     g.clearRect(0, 0, W, H);
 
     const clay = skinName === 'clay';
-    const look = clay ? CLAY : skinName === 'signature' ? SIGNATURE : skinName === 'graphite' ? GRAPHITE : null;
+    const look = clay ? CLAY : skinName === 'signature' ? SIGNATURE : skinName === 'graphite' ? GRAPHITE : skinName === 'blush' ? BLUSH : null;
     // Reel housing
     const r = W * 0.05;
     if (look) {

@@ -803,3 +803,10 @@ html[data-view="teacher"] body:not(.two-pickers) .picker > .picker-head { order:
   html[data-view="present"] .brand h1 { white-space: nowrap; font-size: 1rem; }
   html[data-view="present"] .brand-mark { width: 28px; height: 28px; }
 }
+
+/* ── Pieces only the Blush look shows (css/blush.css turns them on) ── */
+.whos-next,
+.picker-summary,
+.stage-foot,
+#result-again { display: none; }
+.result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }

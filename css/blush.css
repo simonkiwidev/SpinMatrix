@@ -1,0 +1,597 @@
+/* ==========================================================================
+ * Spin Matrix: "Blush" look (the default).
+ *
+ * Blush matte paper, a chunky soft serif (Fraunces, bundled), a coral
+ * pinwheel, an ivory enamel wheel rim and pointer, cream and berry wedges
+ * and a raised wine SPIN pill. The teacher view is an open two-column stage
+ * ("Who's next?", SPIN, the list, then the wheel); the lesson view is just
+ * the wheel and SPIN.
+ *
+ * Scoped to :root[data-skin="blush"]; css/app.css is the shared layout.
+ * Colour is never the only cue: selected controls also get a tick or a
+ * filled shape, the sound switch says On/Off, and wedges alternate light/dark.
+ * ======================================================================== */
+
+/* ── Fonts, bundled for offline use (SIL Open Font License) ──
+   Fraunces with its soft serifs fixed on (SOFT 100, WONK 0), weights 600-900;
+   Archivo 800 upright for the SPIN label. */
+@font-face {
+  font-family: "Fraunces Soft"; font-style: normal; font-weight: 600 900; font-display: swap;
+  src: url("../fonts/fraunces-soft-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces Soft"; font-style: normal; font-weight: 600 900; font-display: swap;
+  src: url("../fonts/fraunces-soft-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/archivo-latin-800-normal.woff2") format("woff2"); }
+
+/* ── Tokens ────────────────────────────────────────────────── */
+:root[data-skin="blush"] {
+  color-scheme: light;
+  --sm-paper: #EFD9E9;
+  --sm-paper-hi: #F5E7EF;
+  --sm-ink: #321128;
+  --sm-wheel-dark: #41152D;
+  --sm-wheel-light: #FFF2DB;
+  --sm-rim: #FFF0D5;
+  --sm-rim-shadow: #C9AD8E;
+  --sm-accent: #D64737;          /* coral: decoration only, never small text */
+  --sm-accent-control: #BD362B;  /* selected controls, with cream text (5.1:1) */
+  --sm-accent-link: #A92E25;     /* small coral text / links (5.1:1) */
+  --sm-button: #491533;
+  --sm-button-hi: #5E1D43;
+  --sm-button-base: #2F0D21;
+  --sm-button-label: #FFF2DB;
+  --sm-divider: #947D8B;         /* decorative dividers (the brief's border) */
+  --sm-outline: #7A5F70;         /* control outlines: 3:1+ on paper and sheets */
+  --sm-serif: "Fraunces Soft", Georgia, "Times New Roman", serif;
+  --sm-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --tint: 50, 17, 40;            /* wine, for shadows */
+
+  --bg: var(--sm-paper);
+  --surface: var(--sm-paper-hi);
+  --surface-2: #EBD2E2;
+  --field-bg: #FFFAFC;
+  --field-border: var(--sm-outline);
+  --text: var(--sm-ink);
+  --muted: #5E3E52;
+  --border: #D9BFD0;
+  --accent: var(--sm-button);
+  --accent-ink: var(--sm-button-label);
+  --sel-bg: var(--sm-accent-control);
+  --sel-ink: var(--sm-button-label);
+  --danger: #9E1B2C;
+  --focus: var(--sm-ink);        /* no blue: a dark wine focus ring */
+  --brand-mark: var(--sm-accent);
+  --radius: 22px;
+  --shadow: 0 10px 24px rgba(var(--tint), .12), 0 2px 4px rgba(var(--tint), .08);
+  --font: var(--sm-sans);
+}
+/* Dark: a deep wine room, the same ivory wheel, coral and wine controls */
+:root[data-skin="blush"][data-theme="dark"] {
+  color-scheme: dark;
+  --sm-paper: #1E0815;
+  --sm-paper-hi: #2C0F21;
+  --bg: #1E0815;
+  --surface: #2C0F21;
+  --surface-2: #38162C;
+  --field-bg: #250B1B;
+  --field-border: #A88A9C;
+  --text: #FBEAF2;
+  --muted: #DCC2D1;
+  --border: #5A3550;
+  --sm-ink: #FBEAF2;
+  --sm-outline: #A88A9C;
+  --sm-divider: #6E4A62;
+  --sm-button: #6A2350;
+  --sm-button-hi: #82306A;
+  --sm-button-base: #3A1029;
+  --danger: #FF9AA8;
+  --focus: #FFF0D5;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="blush"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --sm-paper: #1E0815;
+    --sm-paper-hi: #2C0F21;
+    --bg: #1E0815;
+    --surface: #2C0F21;
+    --surface-2: #38162C;
+    --field-bg: #250B1B;
+    --field-border: #A88A9C;
+    --text: #FBEAF2;
+    --muted: #DCC2D1;
+    --border: #5A3550;
+    --sm-ink: #FBEAF2;
+    --sm-outline: #A88A9C;
+    --sm-divider: #6E4A62;
+    --sm-button: #6A2350;
+    --sm-button-hi: #82306A;
+    --sm-button-base: #3A1029;
+    --danger: #FF9AA8;
+    --focus: #FFF0D5;
+  }
+}
+
+/* ── Page: blush matte paper, with small coral corner shapes ── */
+[data-skin="blush"] body {
+  background: url("../img/blush-paper.webp") 0 0 / 512px repeat, var(--bg);
+  font-family: var(--sm-sans);
+}
+:root[data-skin="blush"][data-theme="dark"] body { background: var(--bg); }
+@media (prefers-color-scheme: dark) { :root[data-skin="blush"]:not([data-theme="light"]) body { background: var(--bg); } }
+[data-skin="blush"] body::before,
+[data-skin="blush"] body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--sm-accent);
+  opacity: .9;
+}
+/* top right: a short bold stroke; bottom left: a quarter circle */
+[data-skin="blush"] body::before {
+  top: -3.2rem; right: -.4rem;
+  width: 1.5rem; height: 7.5rem;
+  border-radius: 0 0 .5rem .5rem;
+  transform: rotate(-32deg);
+}
+[data-skin="blush"] body::after {
+  bottom: -4.5rem; left: -4.5rem;
+  width: 10rem; height: 10rem;
+  border-radius: 50%;
+}
+html[data-view="teacher"][data-skin="blush"] body::after { display: none; }   /* would sit behind the footer */
+@media (max-width: 899px), (max-height: 600px) {
+  [data-skin="blush"] body::before, [data-skin="blush"] body::after { display: none; }
+}
+[data-skin="blush"] h2, [data-skin="blush"] h3 { font-family: var(--sm-serif); font-weight: 800; }
+
+/* ── Header: brand on the paper, discreet outline actions ── */
+[data-skin="blush"] .topbar {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  border-bottom: 0;
+}
+[data-skin="blush"] .brand { gap: .5rem; }
+[data-skin="blush"] .brand-mark {
+  width: 40px; height: 40px;
+  -webkit-mask-image: url("../icons/blush-pinwheel.webp");
+  mask-image: url("../icons/blush-pinwheel.webp");
+}
+[data-skin="blush"] .brand h1 {
+  font-family: var(--sm-serif);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  line-height: 1;
+  text-transform: none;
+}
+[data-skin="blush"] .present-info { color: var(--muted); font-weight: 600; }
+
+/* ── Buttons and controls ──────────────────────────────────── */
+[data-skin="blush"] .btn,
+[data-skin="blush"] .seg-toggle button {
+  border: 1.5px solid var(--sm-outline);
+  border-radius: 999px;
+  background: rgba(255, 250, 252, .55);
+  color: var(--text);
+  font-family: var(--sm-sans);
+  font-weight: 600;
+  box-shadow: none;
+}
+[data-skin="blush"] .btn:hover:not(:disabled),
+[data-skin="blush"] .seg-toggle button:hover:not(:disabled) { border-color: var(--text); background: var(--surface); }
+[data-skin="blush"] .btn:active:not(:disabled) { transform: translateY(1px); }
+:root[data-skin="blush"][data-theme="dark"] .btn, :root[data-skin="blush"][data-theme="dark"] .seg-toggle button { background: var(--surface); }
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="blush"]:not([data-theme="light"]) .btn,
+  :root[data-skin="blush"]:not([data-theme="light"]) .seg-toggle button { background: var(--surface); }
+}
+[data-skin="blush"] .seg-toggle { gap: 0; }
+[data-skin="blush"] .seg-toggle button { border-radius: 0; }
+[data-skin="blush"] .seg-toggle button + button { margin-left: -1.5px; }
+[data-skin="blush"] .seg-toggle button:first-child { border-radius: 999px 0 0 999px; }
+[data-skin="blush"] .seg-toggle button:last-child { border-radius: 0 999px 999px 0; }
+/* Selected: darker coral fill, cream serif text AND a tick */
+[data-skin="blush"] .seg-toggle button[aria-pressed="true"],
+[data-skin="blush"] .presets button[aria-pressed="true"],
+[data-skin="blush"] .edit-btn[aria-pressed="true"] {
+  background: var(--sm-accent-control);
+  color: var(--sm-button-label);
+  border-color: var(--sm-accent-control);
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+}
+[data-skin="blush"] .btn-danger { color: var(--danger); }
+[data-skin="blush"] .btn-link {
+  background: none;
+  border: 0;
+  padding: .35rem .2rem;
+  min-height: 44px;
+  font: 700 1.05rem/1 var(--sm-serif);
+  color: var(--sm-accent-link);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+:root[data-skin="blush"][data-theme="dark"] .btn-link { color: #FF9C8C; }
+@media (prefers-color-scheme: dark) { :root[data-skin="blush"]:not([data-theme="light"]) .btn-link { color: #FF9C8C; } }
+
+[data-skin="blush"] .field > span,
+[data-skin="blush"] .time-head label {
+  font-family: var(--sm-serif);
+  font-weight: 700;
+  font-size: .95rem;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+[data-skin="blush"] select,
+[data-skin="blush"] input[type="text"],
+[data-skin="blush"] textarea,
+[data-skin="blush"] .num {
+  border: 1.5px solid var(--field-border);
+  border-radius: 12px;
+  background-color: var(--field-bg);
+  font-family: var(--sm-sans);
+  font-size: 1rem;
+}
+[data-skin="blush"] textarea { line-height: 1.5; }
+[data-skin="blush"] input[type="range"],
+[data-skin="blush"] .check input { accent-color: var(--sm-accent-control); }
+
+/* ── SPIN: a raised wine pill with a cream upright label ── */
+[data-skin="blush"] .btn-spin {
+  position: relative;
+  margin-bottom: 10px;           /* room for the moulded base */
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sm-button-hi) 0%, var(--sm-button) 45%, #3E1129 100%);
+  color: var(--sm-button-label);
+  font-family: "Archivo", var(--sm-sans);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .16),
+    inset 0 -4px 0 rgba(0, 0, 0, .22),
+    0 8px 0 0 var(--sm-button-base),
+    0 16px 22px rgba(var(--tint), .28);
+  transition: transform .08s ease-out, box-shadow .08s ease-out;
+}
+[data-skin="blush"] .btn-spin:hover:not(:disabled) { border: 0; filter: brightness(1.06); }
+[data-skin="blush"] .btn-spin:active:not(:disabled) {
+  transform: translateY(6px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .12),
+    inset 0 -2px 0 rgba(0, 0, 0, .2),
+    0 2px 0 0 var(--sm-button-base),
+    0 6px 10px rgba(var(--tint), .25);
+}
+[data-skin="blush"] .btn-spin:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { [data-skin="blush"] .btn-spin { transition: none; } }
+/* Small coral "rays" beside the big SPIN (decorative) */
+[data-skin="blush"] .spin-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -2.2rem;
+  width: 1.7rem;
+  height: 2.6rem;
+  transform: translateY(-62%);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 52'%3E%3Cg stroke='%23D64737' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M6 12 15 3'/%3E%3Cpath d='M8 26h17'/%3E%3Cpath d='M6 40l9 9'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-view="present"][data-skin="blush"] .spin-btn::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -2.2rem;
+  width: 1.7rem;
+  height: 2.6rem;
+  transform: translateY(-62%) scaleX(-1);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 52'%3E%3Cg stroke='%23D64737' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M6 12 15 3'/%3E%3Cpath d='M8 26h17'/%3E%3Cpath d='M6 40l9 9'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-skin="blush"] body.two-pickers .spin-btn::after,
+[data-skin="blush"] body.two-pickers .spin-btn::before { display: none; }
+@media (max-width: 459px) {
+  [data-skin="blush"] .spin-btn::after, [data-skin="blush"] .spin-btn::before { display: none; }
+}
+/* Done and other primary small buttons */
+[data-skin="blush"] .btn-done {
+  border: 1.5px solid var(--sm-outline);
+  border-radius: 999px;
+  background: var(--sm-rim);
+  color: #321128;
+  font-family: var(--sm-serif);
+  font-weight: 800;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 4px 0 var(--sm-rim-shadow), 0 8px 12px rgba(var(--tint), .18);
+  margin-bottom: 4px;
+}
+[data-skin="blush"] .btn-done:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--sm-rim-shadow); }
+
+/* ── Pickers ───────────────────────────────────────────────── */
+[data-skin="blush"] .picker {
+  background: rgba(255, 250, 252, .45);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+[data-skin="blush"] .picker-num { background: var(--sm-button); color: var(--sm-button-label); font-family: var(--sm-serif); }
+[data-skin="blush"] .result-label { font-family: var(--sm-serif); font-weight: 700; }
+[data-skin="blush"] .result-value { font-family: var(--sm-serif); font-weight: 900; }
+[data-skin="blush"] .empty { border: 2px dashed var(--sm-outline); background: rgba(255, 250, 252, .5); border-radius: 24px; }
+
+/* "Who's next?" and the list summary (teacher view only) */
+@media (min-width: 900px) {
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .whos-next { display: block; }
+}
+html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker-summary { display: grid; }
+[data-skin="blush"] .whos-next {
+  margin: 0;
+  font-family: var(--sm-serif);
+  font-weight: 900;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--text);
+}
+/* a short hand-drawn coral underline: an accent, not part of the text */
+[data-skin="blush"] .whos-next .ul {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M4 11 C50 4 120 3 196 8' fill='none' stroke='%23D64737' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") left 105% / 100% .26em no-repeat;
+  padding-bottom: .16em;
+}
+[data-skin="blush"] .picker-summary {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+[data-skin="blush"] .summary-title { margin: 0; font-family: var(--sm-serif); font-weight: 800; font-size: 1.3rem; }
+[data-skin="blush"] .summary-items {
+  grid-column: 1 / -1;
+  margin: .1rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--text);
+  /* long classes: show a few lines, the editor has the rest */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* the summary has the Edit link, so the head's Edit button isn't needed */
+html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .edit-btn { display: none; }
+
+/* ── Wheel: blush stage shadow, enamel rim, coral hub, ivory pointer ── */
+[data-skin="blush"] .wheel-disc {
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(201, 173, 142, .6), 6px 14px 26px rgba(var(--tint), .26), 1px 4px 6px rgba(var(--tint), .14);
+}
+/* fixed light from the upper left, on the rim only (never over the names) */
+[data-skin="blush"] .wheel-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    rgba(255, 255, 255, .25) 0deg, rgba(120, 80, 60, .06) 90deg, rgba(110, 70, 50, .2) 135deg,
+    rgba(120, 80, 60, .06) 180deg, rgba(255, 255, 255, .25) 270deg, rgba(255, 255, 255, .65) 315deg,
+    rgba(255, 255, 255, .25) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 89.3%, #000 90%, #000 98%, transparent 98.6%);
+  mask: radial-gradient(closest-side, transparent 89.3%, #000 90%, #000 98%, transparent 98.6%);
+}
+[data-skin="blush"] .wheel-hub {
+  width: 20%;                    /* the visible puck is ~17% (the art has margins) */
+  border: 0;
+  font-size: 0;                  /* decorative: the SPIN text is hidden */
+  background: url("../icons/blush-hub.webp") center / contain no-repeat;
+  box-shadow: none;
+}
+[data-skin="blush"] .wheel-pointer {
+  top: -5.2%;
+  width: 8.4%;
+  aspect-ratio: 60 / 76;
+  background: url("../icons/blush-pointer.svg") center / contain no-repeat;
+  filter: drop-shadow(1px 4px 3px rgba(var(--tint), .35));
+}
+[data-skin="blush"] .wheel-pointer path { display: none; }
+
+/* ── Roller and cards ──────────────────────────────────────── */
+[data-skin="blush"] .roller-canvas { border-radius: 6%; box-shadow: 6px 14px 26px rgba(var(--tint), .26); }
+[data-skin="blush"] .card-back {
+  background: radial-gradient(circle at 35% 25%, #5E1D43, var(--sm-wheel-dark) 70%);
+  border: 4cqw solid var(--sm-rim);
+  outline: 0;
+  border-radius: 9cqw;
+  box-shadow: 3px 6px 12px rgba(var(--tint), .3);
+}
+[data-skin="blush"] .card-back span { display: none; }
+[data-skin="blush"] .card-back::after {
+  content: "";
+  width: 52%;
+  aspect-ratio: 1;
+  background: var(--sm-accent);
+  -webkit-mask: url("../icons/blush-pinwheel.webp") center / contain no-repeat;
+  mask: url("../icons/blush-pinwheel.webp") center / contain no-repeat;
+}
+[data-skin="blush"] .card-face {
+  background: var(--sm-wheel-light);
+  color: #321128;
+  border: 4cqw solid var(--sm-wheel-dark);
+  outline: 1.5cqw solid var(--sm-accent);
+  border-radius: 9cqw;
+  box-shadow: 4px 10px 20px rgba(var(--tint), .3);
+}
+[data-skin="blush"] .card-text { font-family: var(--sm-serif); font-weight: 900; }
+
+/* ── Lucky dip: a wine box with a cream window ─────────────── */
+[data-skin="blush"] .dip-box {
+  background: linear-gradient(150deg, #5E1D43, var(--sm-button-base));
+  border-radius: 26px;
+  padding: 16px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12), 6px 14px 26px rgba(var(--tint), .3);
+}
+[data-skin="blush"] .dip-label { background: var(--sm-rim); color: #321128; font-family: var(--sm-serif); font-weight: 900; }
+[data-skin="blush"] .dip-window { background: var(--sm-wheel-light); color: #321128; border: 0; border-radius: 16px; box-shadow: inset 0 3px 6px rgba(var(--tint), .3); }
+[data-skin="blush"] .dip.is-final .dip-window { box-shadow: inset 0 0 0 6px var(--sm-accent), inset 0 3px 6px rgba(var(--tint), .3); }
+[data-skin="blush"] .dip-text { font-family: var(--sm-serif); font-weight: 900; }
+
+/* ── Spin both bar, history ────────────────────────────────── */
+[data-skin="blush"] .both-bar { background: rgba(255, 250, 252, .45); border: 1.5px solid var(--border); border-radius: 24px; box-shadow: var(--shadow); }
+[data-skin="blush"] .pair { font-family: var(--sm-serif); font-weight: 900; }
+[data-skin="blush"] .history h2 { font-size: 1.3rem; text-transform: none; letter-spacing: 0; }
+[data-skin="blush"] .history-list li { border-bottom: 1px solid var(--sm-divider); }
+
+/* ── Footer: a divider, the sound switch and the last pick ── */
+html[data-view="teacher"][data-skin="blush"] .stage-foot { display: flex; }
+[data-skin="blush"] .stage-foot {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1.75rem;
+  margin: clamp(1rem, 2.5vh, 1.75rem) 0 0;
+  padding: .75rem .25rem 0;
+  border-top: 1px solid var(--sm-divider);
+}
+[data-skin="blush"] .sound-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .25rem .5rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: 500 1.1rem var(--sm-sans);
+  cursor: pointer;
+}
+[data-skin="blush"] .sound-switch:hover { background: rgba(255, 250, 252, .5); }
+[data-skin="blush"] .sound-icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+[data-skin="blush"] .sound-icon path:first-child { fill: currentColor; }
+[data-skin="blush"] .sound-switch[aria-checked="false"] .sound-waves { opacity: .25; }
+[data-skin="blush"] .switch-track {
+  position: relative;
+  width: 3.4rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--sm-outline);
+  background: rgba(255, 250, 252, .7);
+  transition: background .15s;
+}
+[data-skin="blush"] .switch-knob {
+  position: absolute;
+  top: 50%;
+  left: .2rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--sm-rim);
+  border: 1.5px solid var(--sm-outline);
+  box-shadow: 0 2px 3px rgba(var(--tint), .3);
+  transform: translateY(-50%);
+  transition: left .15s;
+}
+/* On: coral track, knob moves right, and the word changes (not just colour) */
+[data-skin="blush"] .sound-switch[aria-checked="true"] .switch-track { background: var(--sm-accent-control); border-color: var(--sm-accent-control); }
+[data-skin="blush"] .sound-switch[aria-checked="true"] .switch-knob { left: calc(100% - 1.6rem); border-color: var(--sm-rim-shadow); }
+[data-skin="blush"] .switch-state { min-width: 1.8em; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { [data-skin="blush"] .switch-track, [data-skin="blush"] .switch-knob { transition: none; } }
+[data-skin="blush"] .last-pick {
+  margin: 0;
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--sm-divider);
+  font-size: 1.1rem;
+}
+[data-skin="blush"] .last-pick strong { font-family: var(--sm-serif); font-weight: 800; font-size: 1.35rem; }
+
+/* ── Result: a raised ivory plate, the name huge in wine serif ── */
+[data-skin="blush"] .overlay {
+  background: rgba(239, 217, 233, .72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+[data-skin="blush"] .result-card {
+  background: linear-gradient(180deg, #FFF8EA, var(--sm-rim) 60%, #F6E2C2);
+  color: #321128;
+  border: 0;
+  border-radius: 56px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .9), inset 0 -6px 0 rgba(201, 173, 142, .45),
+              0 14px 0 -2px #E2CBA8, 0 28px 50px rgba(var(--tint), .3);
+}
+[data-skin="blush"] .result-kicker { font-family: var(--sm-serif); font-weight: 700; color: #5E3E52; letter-spacing: 0; text-transform: none; }
+[data-skin="blush"] .result-list { font-weight: 600; color: #5E3E52; }
+[data-skin="blush"] .result-big {
+  position: relative;
+  font-family: var(--sm-serif);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  color: #41152D;
+  overflow-wrap: anywhere;
+}
+/* small coral accents either side of a single result */
+[data-skin="blush"] .result-body:not(.is-pair) .result-item {
+  padding-inline: clamp(1.5rem, 6vw, 4rem);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 52'%3E%3Cg stroke='%23D64737' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M28 12 19 3'/%3E%3Cpath d='M26 26H9'/%3E%3Cpath d='M28 40l-9 9'/%3E%3C/g%3E%3C/svg%3E") left center / clamp(1rem, 3vw, 2rem) auto no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 52'%3E%3Cg stroke='%23D64737' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M6 12 15 3'/%3E%3Cpath d='M8 26h17'/%3E%3Cpath d='M6 40l9 9'/%3E%3C/g%3E%3C/svg%3E") right center / clamp(1rem, 3vw, 2rem) auto no-repeat;
+}
+[data-skin="blush"] #result-again { display: inline-flex; align-items: center; justify-content: center; }
+[data-skin="blush"] .result-actions .btn { min-height: 56px; padding-inline: 1.6em; font-size: 1.25rem; }
+[data-skin="blush"] .result-actions .btn-spin { font-family: var(--sm-serif); font-weight: 800; letter-spacing: 0; text-transform: none; margin-bottom: 8px; }
+[data-skin="blush"] .result-actions .btn-spin::after, [data-skin="blush"] .result-actions .btn-spin::before { display: none; }
+
+/* ── Sheets (lists, rules, settings) ───────────────────────── */
+[data-skin="blush"] .sheet {
+  border: 1.5px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 24px 48px rgba(var(--tint), .3);
+}
+[data-skin="blush"] .sheet::backdrop { background: rgba(50, 17, 40, .35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+[data-skin="blush"] .sheet-head { background: transparent; color: var(--text); border-bottom: 1px solid var(--sm-divider); }
+[data-skin="blush"] .sheet-head h2 { font-size: 1.6rem; }
+[data-skin="blush"] fieldset { border: 1px solid var(--sm-divider); border-radius: 18px; }
+[data-skin="blush"] legend { font-family: var(--sm-serif); font-weight: 800; font-size: 1.15rem; padding-inline: .4rem; }
+[data-skin="blush"] .rule { border-left: 6px solid var(--sm-accent-control); }
+
+/* ── Teacher view, wide, one picker: the open two-column stage ──
+   Left ~42%: Who's next?, SPIN, the list summary, then list/style choice
+   and the editor. Right: the wheel. No console panel. */
+@media (min-width: 900px) {
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker {
+    grid-template-columns: minmax(340px, 42fr) 58fr;
+    grid-template-rows: repeat(7, auto) 1fr;
+    --wheel-size: min(calc((100vw - 5rem) * 0.55), calc(100dvh - 12rem));
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker::before { display: none; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .whos-next { grid-row: 1; padding: .5rem 0 1.5rem; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .picker-foot { grid-row: 2; padding: 0 2.6rem 1.75rem 0; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .picker-summary { grid-row: 3; padding: 0 0 1rem; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .picker-head { grid-row: 4; padding: .5rem 0 0; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .editor { grid-row: 5; padding: 1rem 0 0; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .picker-meta { grid-row: 6; padding: .5rem 0 0; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .picker-hint { grid-row: 7; padding: .5rem 0 0; }
+  /* the summary shows the count, the footer shows the last pick */
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker-meta .count,
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker-result { display: none; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker-foot .spin-btn { min-height: clamp(88px, 13vh, 120px); font-size: clamp(2.6rem, 4.6vw, 3.8rem); }
+}
+/* Teacher view, narrow: wheel and SPIN first, then the summary and choices */
+@media (max-width: 899px) {
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker > .picker-summary { order: 3; }
+  html[data-view="teacher"][data-skin="blush"] body:not(.two-pickers) .picker {
+    background: none; border: 0; box-shadow: none;
+  }
+}

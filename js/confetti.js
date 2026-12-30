@@ -4,6 +4,8 @@
  */
 
 const COLOURS = ['#FACC15', '#1E3A8A', '#F97316', '#F8FAFC', '#22D3EE', '#A3E635'];
+// Blush: coral, wine and cream (small and restrained)
+const BLUSH = ['#D64737', '#491533', '#FFF2DB', '#BD362B', '#F5E7EF'];
 // Graphite: yellow, graphite, ivory and warm rim tones (no blue)
 const GRAPHITE = ['#FFDC00', '#292929', '#FFF2D9', '#C8AB7C', '#FFFDF8', '#7A7A7A'];
 
@@ -20,9 +22,10 @@ export function confettiBurst() {
   const H = (canvas.height = window.innerHeight * dpr);
   const g = canvas.getContext('2d');
   const r = Math.random;
-  const colours = document.documentElement.dataset.skin === 'graphite' ? GRAPHITE : COLOURS;
+  const skin = document.documentElement.dataset.skin;
+  const colours = skin === 'graphite' ? GRAPHITE : skin === 'blush' ? BLUSH : COLOURS;
 
-  const parts = Array.from({ length: 160 }, () => ({
+  const parts = Array.from({ length: skin === 'blush' ? 70 : 160 }, () => ({
     x: W / 2 + (r() - 0.5) * W * 0.3,
     y: H * 0.45,
     vx: (r() - 0.5) * W * 0.03,
