@@ -1178,3 +1178,14 @@ html[data-view="present"][data-skin] body:not(.two-pickers) .picker.has-out { --
   html[data-view="teacher"][data-skin] .topbar .btn { font-size: .85rem; padding-inline: .7em; }
   html[data-view="teacher"][data-skin] .topbar button[data-count] { padding-inline: .7em; }
 }
+
+/* Sign in stands out: filled like the SPIN button, with a person icon */
+html[data-skin] .topbar #open-account.is-cta {
+  background: var(--sm-button); color: var(--sm-button-label); border-color: var(--sm-button-base);
+  box-shadow: 0 3px 0 var(--sm-button-base); font-weight: 800;
+}
+html[data-skin] .topbar #open-account.is-cta::before {
+  content: ""; display: inline-block; width: 1.05em; height: 1.05em; margin-right: .35em; vertical-align: -.15em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7' r='5'/%3E%3Cpath d='M2 23c0-6 4-9 10-9s10 3 10 9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7' r='5'/%3E%3Cpath d='M2 23c0-6 4-9 10-9s10 3 10 9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}

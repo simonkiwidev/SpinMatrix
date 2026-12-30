@@ -11,11 +11,12 @@ import { setSkin } from './styles/shared.js';
 import { randomInt, randomFloat } from './random.js';
 import * as sound from './sound.js';
 import { initAccount } from './account.js';
+import { initBack } from './back.js';
 import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '15';
+export const APP_VERSION = '16';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -1160,8 +1161,18 @@ account = initAccount({
   isStarter: () => store.isStarter(state),
   onUser: (signedIn, needsChoice) => {
     $('#open-account').textContent = needsChoice ? 'Choose lists' : signedIn ? 'Account' : 'Sign in';
+    $('#open-account').classList.toggle('is-cta', !signedIn || !!needsChoice);
   }
 });
+
+// The phone's Back button: one step back through whatever is open.
+const startView = state.view;
+initBack([
+  { isOpen: () => state.view !== startView, close: () => $('#view-toggle').click() },
+  ...pickers.map((p) => ({ isOpen: () => p.editing, close: () => closeEditor(p) })),
+  ...[...document.querySelectorAll('dialog')].map((d) => ({ isOpen: () => d.open, close: () => d.close() })),
+  { isOpen: () => busy || resultOpen(), close: () => { if (resultOpen()) closeResult(); } }
+]);
 
 /*
  * Offline support and updates. The service worker (sw.js) loads fresh files
