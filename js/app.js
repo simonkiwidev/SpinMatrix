@@ -14,7 +14,7 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '11';
+export const APP_VERSION = '12';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -962,7 +962,7 @@ $('#backup-file').addEventListener('change', async (e) => {
 
 /** The wheel and roller draw text themselves, so redraw once the look's font has loaded. */
 function loadSkinFont() {
-  const face = { signature: 'italic 800 24px Archivo', clay: '600 24px Fredoka' }[state.skin];
+  const face = { graphite: 'italic 800 24px Archivo', signature: 'italic 800 24px Archivo', clay: '600 24px Fredoka' }[state.skin];
   if (face && document.fonts && document.fonts.load) {
     document.fonts.load(face).then(redrawPickers).catch(() => {});
   }
@@ -984,7 +984,7 @@ function applyTheme() {
   else root.dataset.theme = state.theme;
   const dark = state.theme === 'dark'
     || (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const bar = { signature: ['#120512', '#2B0B2B'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
+  const bar = { graphite: ['#141414', '#292929'], signature: ['#120512', '#2B0B2B'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
   $('meta[name="theme-color"]').content = dark ? bar[0] : bar[1];
 }
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);

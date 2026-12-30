@@ -13,7 +13,7 @@
  *   pickers: [{ listId, style }, { listId, style }],
  *   spin: { seconds, random, min, max },     // seconds, 1 to 10
  *   celebrate: bool, sound: bool, theme: 'auto' | 'light' | 'dark',
- *   skin: 'signature' | 'clay' | 'sporty'   (the look), skinChosen: bool,
+ *   skin: 'graphite' | 'signature' | 'clay' | 'sporty'   (the look), skinChosen: bool,
  *   view: 'present' | 'teacher'   (lesson view with just the picker, or all controls),
  *   rules: [ see js/rules.js ]
  * }
@@ -61,7 +61,7 @@ function defaults() {
     celebrate: true,
     sound: false,
     theme: 'auto',
-    skin: 'signature',
+    skin: 'graphite',
     skinChosen: false,
     view: 'present',
     rules: []
@@ -115,9 +115,9 @@ function sanitize(raw) {
     celebrate: raw.celebrate !== false,
     sound: raw.sound === true,
     theme: ['light', 'dark'].includes(raw.theme) ? raw.theme : 'auto',
-    // Signature is the default look. Sporty was always picked on purpose, so
-    // it stays; Clay (the old default) stays only if it was picked in Settings.
-    skin: raw.skin === 'sporty' || (raw.skin === 'clay' && raw.skinChosen) ? raw.skin : 'signature',
+    // Graphite is the default look. Sporty was always picked on purpose, so it
+    // stays; Signature and Clay (earlier defaults) stay only if picked in Settings.
+    skin: raw.skin === 'sporty' || (['clay', 'signature', 'graphite'].includes(raw.skin) && raw.skinChosen) ? raw.skin : 'graphite',
     skinChosen: !!raw.skinChosen,
     view: raw.view === 'teacher' ? 'teacher' : 'present',
     rules: sanitizeRules(raw.rules, new Set(lists.map((l) => l.id)))

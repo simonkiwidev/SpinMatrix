@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-skin="signature" data-view="present">
+<html lang="en-GB" data-skin="graphite" data-view="present">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Spin Matrix</title>
   <meta name="description" content="A random picker for PE lessons: enter a list, spin, and it picks one.">
-  <meta name="theme-color" content="#2B0B2B">
+  <meta name="theme-color" content="#292929">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -50,13 +50,14 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/clay.css">
   <link rel="stylesheet" href="css/signature.css">
+  <link rel="stylesheet" href="css/graphite.css">
   <script>
     // Apply the saved look and view before the page draws, so it doesn't
     // flash. (Same rules as js/store.js.)
     try {
       var saved = JSON.parse(localStorage.getItem('spinMatrix.v1'));
       var root = document.documentElement;
-      if (saved && (saved.skin === 'sporty' || (saved.skin === 'clay' && saved.skinChosen))) root.dataset.skin = saved.skin;
+      if (saved && (saved.skin === 'sporty' || (['clay', 'signature', 'graphite'].includes(saved.skin) && saved.skinChosen))) root.dataset.skin = saved.skin;
       if (saved && saved.view === 'teacher') root.dataset.view = 'teacher';
     } catch (e) {}
   </script>
@@ -318,7 +319,8 @@
       <fieldset>
         <legend>Appearance</legend>
         <div class="seg-toggle" role="group" aria-label="Look">
-          <button type="button" data-skin="signature">Signature</button>
+          <button type="button" data-skin="graphite">Graphite</button>
+          <button type="button" data-skin="signature">Plum</button>
           <button type="button" data-skin="clay">Clay</button>
           <button type="button" data-skin="sporty">Sporty</button>
         </div>

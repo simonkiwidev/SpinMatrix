@@ -4,6 +4,8 @@
  */
 
 const COLOURS = ['#FACC15', '#1E3A8A', '#F97316', '#F8FAFC', '#22D3EE', '#A3E635'];
+// Graphite: yellow, graphite, ivory and warm rim tones (no blue)
+const GRAPHITE = ['#FFDC00', '#292929', '#FFF2D9', '#C8AB7C', '#FFFDF8', '#7A7A7A'];
 
 export function confettiBurst() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -18,6 +20,7 @@ export function confettiBurst() {
   const H = (canvas.height = window.innerHeight * dpr);
   const g = canvas.getContext('2d');
   const r = Math.random;
+  const colours = document.documentElement.dataset.skin === 'graphite' ? GRAPHITE : COLOURS;
 
   const parts = Array.from({ length: 160 }, () => ({
     x: W / 2 + (r() - 0.5) * W * 0.3,
@@ -28,7 +31,7 @@ export function confettiBurst() {
     va: (r() - 0.5) * 0.35,
     s: (6 + r() * 8) * dpr,
     shape: Math.floor(r() * 3),
-    c: COLOURS[Math.floor(r() * COLOURS.length)]
+    c: colours[Math.floor(r() * colours.length)]
   }));
 
   const DURATION = 1900;

@@ -24,7 +24,7 @@ const SKINS = {
     darkText: '#FFFFFF',
     mid: '#64748B'
   },
-  // Signature (default): exactly two wedge colours, very light and very dark
+  // Signature (plum): exactly two wedge colours, very light and very dark
   // (15:1 apart), plus a mid "bridge" wedge with black text when the count is odd.
   signature: {
     font: '"Archivo", "Arial Narrow", Arial, Helvetica, sans-serif',
@@ -34,6 +34,17 @@ const SKINS = {
     lightText: '#350C32',
     darkText: '#FFF2D9',
     mid: '#8B7783',
+    midText: '#121212'
+  },
+  // Graphite (default): the Signature wheel with graphite in place of plum.
+  graphite: {
+    font: '"Archivo", "Arial Narrow", Arial, Helvetica, sans-serif',
+    weight: 'italic 800',
+    light: ['#FFF2D9'],
+    dark: ['#292929'],
+    lightText: '#292929',
+    darkText: '#FFF2D9',
+    mid: '#858585',
     midText: '#121212'
   },
   clay: {
@@ -47,10 +58,10 @@ const SKINS = {
     mid: '#9C6B5A'
   }
 };
-let skin = SKINS.signature;
-export let skinName = 'signature';
+let skin = SKINS.graphite;
+export let skinName = 'graphite';
 export function setSkin(name) {
-  skinName = SKINS[name] ? name : 'signature';
+  skinName = SKINS[name] ? name : 'graphite';
   skin = SKINS[skinName];
 }
 export const currentSkin = () => skin;

@@ -14,9 +14,10 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | --- | --- |
 | `index.html` | Page layout (picker template, result display, lists editor, settings) |
 | `css/app.css` | Base styles, the lesson/teacher view layouts, and the Sporty (high-contrast) look |
-| `css/signature.css` | The Signature look (default): cream paper, plum, yellow SPIN buzzer |
+| `css/signature.css` | Shapes, materials and 3D depth for Graphite and Plum, plus the Plum palette |
+| `css/graphite.css` | The Graphite look (default): colour tokens only (graphite, ivory, yellow buzzer) |
 | `css/clay.css` | The Clay look: colours, puffy buttons, mystery box, card backs |
-| `fonts/` | Archivo (Signature) and Fredoka (Clay) fonts, bundled for offline use (SIL Open Font License: `OFL-Archivo.txt`, `OFL.txt`) |
+| `fonts/` | Archivo (Graphite and Plum) and Fredoka (Clay) fonts, bundled for offline use (SIL Open Font License: `OFL-Archivo.txt`, `OFL.txt`) |
 | `splash/` | Loading screens for iPad and iPhone home-screen apps (one per screen size and orientation) |
 | `img/` | Paper texture (Signature) and Clay artwork: mystery box (closed/open), card back |
 | `js/app.js` | Main controller: pickers, spinning, results, history, lists, settings |

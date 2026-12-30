@@ -86,7 +86,7 @@ export function createWheel(host, { onTick } = {}) {
     const c = size / 2;
     const R = c * 0.985;
     const clay = skinName === 'clay';
-    const sig = skinName === 'signature';
+    const sig = skinName === 'signature' || skinName === 'graphite';   // same ivory hardware
     // Clay: a thick peach rim with studs. Signature: an ivory cast rim.
     // Sporty: a thin dark rim.
     const rimW = clay ? size * 0.065 : sig ? size * 0.05 : Math.max(2, size * 0.02);
@@ -164,7 +164,7 @@ export function createWheel(host, { onTick } = {}) {
     if (sig) {
       // No spokes: the light and dark wedges meet directly, as in the design.
       // A thin dark line where the face sinks into the rim.
-      g.strokeStyle = 'rgba(53,12,50,0.45)';
+      g.strokeStyle = skinName === 'graphite' ? 'rgba(41,41,41,0.45)' : 'rgba(53,12,50,0.45)';
       g.lineWidth = Math.max(1, size * 0.004);
       g.beginPath();
       g.arc(0, 0, rr, 0, TAU);
