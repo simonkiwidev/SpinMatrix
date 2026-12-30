@@ -77,6 +77,7 @@
       <button type="button" class="btn teacher-only" id="open-lists">Lists</button>
       <button type="button" class="btn teacher-only" id="open-rules" hidden>Rules</button>
       <button type="button" class="btn teacher-only" id="open-settings">Settings</button>
+      <button type="button" class="btn teacher-only" id="open-account">Sign in</button>
       <!-- Lesson view: which list is on, and how many -->
       <p class="present-info" id="present-info"></p>
       <button type="button" class="btn btn-view" id="view-toggle" aria-pressed="false">Teacher controls</button>
@@ -352,17 +353,39 @@
           <button type="button" data-theme="dark">Dark</button>
         </div>
       </fieldset>
-      <fieldset>
+      <fieldset id="account-box">
         <legend>Account</legend>
-        <p class="muted small">Sign-in isn’t connected to this app yet, so your lists are saved on this device only. Use Backup below to keep a copy.</p>
-        <div class="row">
-          <button type="button" class="btn" disabled>Continue with Google</button>
-          <button type="button" class="btn" disabled>Continue with email</button>
+        <div id="account-out">
+          <p class="muted small">Optional. Sign in to save your lists and use them on your other devices. Lists (including pupils’ names) are then stored online with Google Firebase.</p>
+          <button type="button" class="btn account-google" id="account-google" disabled>Continue with Google</button>
+          <form id="account-form" novalidate>
+            <label class="field"><span>Email</span>
+              <input type="email" id="account-email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+            <label class="field"><span>Password</span>
+              <input type="password" id="account-password" autocomplete="current-password"></label>
+            <div class="row">
+              <button type="submit" class="btn" disabled>Sign in</button>
+              <button type="button" class="btn" id="account-create" disabled>Create account</button>
+              <button type="button" class="btn-link" id="account-reset" disabled>Forgot password?</button>
+            </div>
+          </form>
         </div>
+        <div id="account-in" hidden>
+          <p>Signed in as <strong id="account-who"></strong></p>
+          <div id="account-choose" hidden>
+            <p><strong>This device and your account have different lists.</strong> Which do you want to keep? The other copy is replaced. (Save a backup file first if unsure.)</p>
+            <div class="row">
+              <button type="button" class="btn" id="account-use-cloud">Use my account’s lists</button>
+              <button type="button" class="btn" id="account-use-local">Use this device’s lists</button>
+            </div>
+          </div>
+          <button type="button" class="btn" id="account-signout">Sign out</button>
+        </div>
+        <p class="small" id="account-status" role="status"></p>
       </fieldset>
       <fieldset>
         <legend>Backup</legend>
-        <p class="muted small">Your lists and rules are saved on this device only. Save a backup file to keep them safe, or to copy them to another iPad or phone.</p>
+        <p class="muted small">Save a backup file to keep your lists and rules safe, or to copy them without signing in.</p>
         <div class="row">
           <button type="button" class="btn" id="backup-save">Save backup file</button>
           <button type="button" class="btn" id="backup-load">Restore from file</button>

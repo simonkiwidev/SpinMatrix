@@ -167,6 +167,23 @@ export function readBackup(raw) {
   return { lists: clean.lists, rules: clean.rules, pickers: clean.pickers, pickerCount: clean.pickerCount };
 }
 
+/** What is kept in a signed-in account: the lists and the rules. */
+export function syncData(state) {
+  return { lists: state.lists, rules: state.rules };
+}
+
+/** Lists and rules from the account, checked, keeping this device's picker choices. */
+export function fromAccount(state, data) {
+  const clean = sanitize({ ...state, lists: data.lists, rules: data.rules, design: DESIGN });
+  return { lists: clean.lists, rules: clean.rules, pickers: clean.pickers };
+}
+
+/** True while the lists are still the starter ones, so nothing of the teacher's would be lost. */
+export function isStarter(state) {
+  const sig = (s) => JSON.stringify([s.lists.map((l) => [l.name, l.items]), s.rules]);
+  return sig(state) === sig(defaults());
+}
+
 export function load() {
   try {
     return sanitize(JSON.parse(localStorage.getItem(KEY)));

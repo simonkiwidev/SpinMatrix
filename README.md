@@ -18,6 +18,9 @@ Works on a projector, iPad or phone, installs as a PWA and runs fully offline.
 | `fonts/` | Fraunces (soft serifs fixed on) and Archivo for the SPIN label, bundled for offline use (SIL Open Font License: `OFL-Fraunces.txt`, `OFL-Archivo.txt`) |
 | `splash/` | Loading screens for iPad and iPhone home-screen apps (one per screen size and orientation) |
 | `img/` | Blush paper texture |
+| `js/account.js` | Optional sign-in (Google or email) and saving lists to Firebase |
+| `js/firebase-config.js` | Which Firebase project to use (public values) |
+| `js/vendor/firebase/` | Firebase’s browser files, bundled so there is no build step |
 | `js/app.js` | Main controller: pickers, spinning, results, history, lists, settings |
 | `js/store.js` | Saved data (localStorage) and list helpers |
 | `js/random.js` | Fair random picks with `crypto.getRandomValues` |

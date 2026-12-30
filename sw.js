@@ -7,7 +7,7 @@
  *
  * Bump CACHE_VERSION (and APP_VERSION in js/app.js) on every release.
  */
-const CACHE_VERSION = 'spin-matrix-v14';
+const CACHE_VERSION = 'spin-matrix-v15';
 const NETWORK_TIMEOUT_MS = 4000;   // after this, use the saved copy (slow gym wifi)
 
 const APP_SHELL = [
@@ -22,6 +22,11 @@ const APP_SHELL = [
   'icons/blush-hub.webp',
   'icons/blush-pinwheel.webp',
   'js/app.js',
+  'js/account.js',
+  'js/firebase-config.js',
+  'js/vendor/firebase/firebase-app.js',
+  'js/vendor/firebase/firebase-auth.js',
+  'js/vendor/firebase/firebase-firestore-lite.js',
   'js/store.js',
   'js/random.js',
   'js/rules.js',

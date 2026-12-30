@@ -10,11 +10,12 @@ import { STYLES, getStyle } from './styles/index.js';
 import { setSkin } from './styles/shared.js';
 import { randomInt, randomFloat } from './random.js';
 import * as sound from './sound.js';
+import { initAccount } from './account.js';
 import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '14';
+export const APP_VERSION = '15';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -23,7 +24,8 @@ store.save(state);   // keep any one-off tidy from load (e.g. after a redesign)
 let history = store.loadHistory();
 let busy = false;            // true while a spin is running (one spin action at a time)
 
-const save = () => store.save(state);
+let account = null;   // optional sign-in and sync (set up near the end)
+const save = () => { store.save(state); if (account) account.changed(); };
 const getList = (id) => state.lists.find((l) => l.id === id);
 const listFor = (index) => {
   const cfg = state.pickers[index];
@@ -895,9 +897,15 @@ function setTime(key, value) {
   fillSettings();
 }
 
-$('#open-settings').addEventListener('click', () => {
+function openSettings() {
   fillSettings();
+  account.open();
   settingsDialog.showModal();
+}
+$('#open-settings').addEventListener('click', openSettings);
+$('#open-account').addEventListener('click', () => {
+  openSettings();
+  $('#account-box').scrollIntoView({ block: 'nearest' });
 });
 for (const key of TIME_KEYS) {
   const slider = $(`#spin-${key}`);
@@ -974,6 +982,15 @@ for (const b of document.querySelectorAll('button[data-skin]')) {
   });
 }
 
+/** Swaps in lists and rules from a backup file or the account. */
+function replaceData(data) {
+  pickers.forEach(closeEditorQuietly);
+  Object.assign(state, data);
+  pickers.forEach((p) => { p.lastResult = null; p.holdRender = false; });
+  save();
+  syncAll();
+}
+
 /* ── Backup and restore (Settings) ── */
 const backupStatus = $('#backup-status');
 $('#backup-save').addEventListener('click', () => {
@@ -1004,11 +1021,7 @@ $('#backup-file').addEventListener('change', async (e) => {
     backupStatus.textContent = 'Restore cancelled. Nothing was changed.';
     return;
   }
-  pickers.forEach(closeEditorQuietly);
-  Object.assign(state, backup);
-  pickers.forEach((p) => { p.lastResult = null; p.holdRender = false; });
-  save();
-  syncAll();
+  replaceData(backup);
   backupStatus.textContent = `Restored ${plural(backup.lists.length, 'list')} and ${plural(backup.rules.length, 'rule')}.`;
 });
 
@@ -1139,6 +1152,16 @@ $('#app-version').textContent = `Spin Matrix version ${APP_VERSION}`;
 applyTheme();
 applyView();
 loadSkinFont();
+
+account = initAccount({
+  getData: () => store.syncData(state),
+  applyData: (data) => replaceData(store.fromAccount(state, data)),
+  isBusy: () => busy || resultOpen() || pickers.some((p) => p.editing) || listsDialog.open || rulesDialog.open,
+  isStarter: () => store.isStarter(state),
+  onUser: (signedIn, needsChoice) => {
+    $('#open-account').textContent = needsChoice ? 'Choose lists' : signedIn ? 'Account' : 'Sign in';
+  }
+});
 
 /*
  * Offline support and updates. The service worker (sw.js) loads fresh files
