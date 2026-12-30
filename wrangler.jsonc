@@ -7,5 +7,7 @@
   "assets": {
     "directory": "./",
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Lets Cloudflare build a preview of non-main branches (npx wrangler preview)
+  "previews": {}
 }
