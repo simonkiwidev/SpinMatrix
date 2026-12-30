@@ -69,7 +69,7 @@ function defaults() {
     theme: 'auto',
     skin: 'blush',
     skinChosen: false,
-    view: 'present',
+    view: 'teacher',
     rules: []
   };
 }
@@ -140,7 +140,7 @@ function sanitize(raw) {
     // stays; the other looks (earlier defaults) stay only if picked in Settings.
     skin: raw.skin === 'sporty' || (SKIN_NAMES.includes(raw.skin) && raw.skinChosen) ? raw.skin : 'blush',
     skinChosen: !!raw.skinChosen,
-    view: raw.view === 'teacher' ? 'teacher' : 'present',
+    view: 'teacher',   // the app always opens on the teacher view
     rules: sanitizeRules(raw.rules, new Set(lists.map((l) => l.id)))
   };
 }

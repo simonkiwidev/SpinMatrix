@@ -7,7 +7,7 @@
  *
  * Bump CACHE_VERSION (and APP_VERSION in js/app.js) on every release.
  */
-const CACHE_VERSION = 'spin-matrix-v16';
+const CACHE_VERSION = 'spin-matrix-v17';
 const NETWORK_TIMEOUT_MS = 4000;   // after this, use the saved copy (slow gym wifi)
 
 const APP_SHELL = [

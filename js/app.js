@@ -16,7 +16,7 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '16';
+export const APP_VERSION = '17';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -900,13 +900,12 @@ function setTime(key, value) {
 
 function openSettings() {
   fillSettings();
-  account.open();
   settingsDialog.showModal();
 }
 $('#open-settings').addEventListener('click', openSettings);
 $('#open-account').addEventListener('click', () => {
-  openSettings();
-  $('#account-box').scrollIntoView({ block: 'nearest' });
+  account.open();
+  $('#account-dialog').showModal();
 });
 for (const key of TIME_KEYS) {
   const slider = $(`#spin-${key}`);
@@ -1055,7 +1054,7 @@ function applyTheme() {
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 // Close buttons inside dialogs, and closing by tapping the dark backdrop.
-for (const dlg of [listsDialog, settingsDialog, rulesDialog]) {
+for (const dlg of [listsDialog, settingsDialog, rulesDialog, $('#account-dialog')]) {
   $('[data-close]', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }

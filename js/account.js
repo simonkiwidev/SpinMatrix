@@ -3,7 +3,7 @@
  *
  * The app always works from the copy on this device; signing in only keeps a
  * second copy in Firestore (users/{uid}/data/spinmatrix) and brings it to
- * other devices. Nothing is loaded from Firebase until Settings is opened or
+ * other devices. Nothing is loaded from Firebase until Sign in is tapped or
  * someone has signed in before.
  *
  * Syncing compares three versions: this device, the account, and the last one
@@ -36,7 +36,7 @@ export function stable(value) {
 const MESSAGES = {
   'auth/configuration-not-found': 'Sign-in isn’t switched on in Firebase yet (Authentication → Get started).',
   'auth/operation-not-allowed': 'This way of signing in isn’t switched on in Firebase yet.',
-  'auth/unauthorized-domain': 'This web address isn’t in Firebase’s authorised domains yet.',
+  'auth/unauthorized-domain': `Google sign-in needs one more step: in Firebase, go to Authentication → Settings → Authorised domains and add ${location.hostname}`,
   'auth/invalid-credential': 'That email and password don’t match an account.',
   'auth/wrong-password': 'That email and password don’t match an account.',
   'auth/user-not-found': 'That email and password don’t match an account.',
@@ -86,7 +86,7 @@ export function initAccount({ getData, applyData, isBusy, isStarter, onUser }) {
         setReady(true);
       }).catch(() => {
         loading = null;
-        say('Couldn’t load sign-in. Check your connection and open Settings again.');
+        say('Couldn’t load sign-in. Check your connection and try again.');
       });
     }
     return loading;
@@ -213,7 +213,7 @@ export function initAccount({ getData, applyData, isBusy, isStarter, onUser }) {
   if (read(RETURNING)) load();
 
   return {
-    open: load,                                  // Settings opened
+    open: load,                                  // the sign-in box opened
     changed: () => {                             // something was saved on this device
       const meta = read(META);
       if (user && (!meta || stable(getData()) !== meta.base)) later();

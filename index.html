@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-skin="blush" data-view="present">
+<html lang="en-GB" data-skin="blush" data-view="teacher">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -56,7 +56,6 @@
       var saved = JSON.parse(localStorage.getItem('spinMatrix.v1'));
       var root = document.documentElement;
       if (saved && (saved.skin === 'sporty' || (['blush', 'graphite', 'signature', 'clay'].includes(saved.skin) && saved.skinChosen))) root.dataset.skin = saved.skin;
-      if (saved && saved.view === 'teacher') root.dataset.view = 'teacher';
     } catch (e) {}
   </script>
   <script type="module" src="js/app.js"></script>
@@ -67,6 +66,7 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"></span>
       <h1>Spin Matrix</h1>
+      <button type="button" class="btn is-cta" id="open-account">Sign in</button>
     </div>
     <div class="topbar-actions">
       <!-- Teacher controls: hidden in the lesson view -->
@@ -77,7 +77,6 @@
       <button type="button" class="btn teacher-only" id="open-lists">Lists</button>
       <button type="button" class="btn teacher-only" id="open-rules" hidden>Rules</button>
       <button type="button" class="btn teacher-only" id="open-settings">Settings</button>
-      <button type="button" class="btn teacher-only is-cta" id="open-account">Sign in</button>
       <!-- Lesson view: which list is on, and how many -->
       <p class="present-info" id="present-info"></p>
       <button type="button" class="btn btn-view" id="view-toggle" aria-pressed="false">Teacher controls</button>
@@ -196,6 +195,43 @@
       </div>
     </div>
   </div>
+
+  <!-- ── Sign in / account ──────────────────────────────────── -->
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <div class="sheet-head">
+      <h2 id="account-title">Your account</h2>
+      <button type="button" class="btn" data-close>Close</button>
+    </div>
+    <div class="sheet-body">
+        <div id="account-out">
+          <p class="muted small">Optional. Sign in to save your lists and use them on your other devices. Lists (including pupils’ names) are then stored online with Google Firebase.</p>
+          <button type="button" class="btn account-google" id="account-google" disabled>Continue with Google</button>
+          <form id="account-form" novalidate>
+            <label class="field"><span>Email</span>
+              <input type="email" id="account-email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+            <label class="field"><span>Password</span>
+              <input type="password" id="account-password" autocomplete="current-password"></label>
+            <div class="row">
+              <button type="submit" class="btn" disabled>Sign in</button>
+              <button type="button" class="btn" id="account-create" disabled>Create account</button>
+              <button type="button" class="btn-link" id="account-reset" disabled>Forgot password?</button>
+            </div>
+          </form>
+        </div>
+        <div id="account-in" hidden>
+          <p>Signed in as <strong id="account-who"></strong></p>
+          <div id="account-choose" hidden>
+            <p><strong>This device and your account have different lists.</strong> Which do you want to keep? The other copy is replaced. (Save a backup file first if unsure.)</p>
+            <div class="row">
+              <button type="button" class="btn" id="account-use-cloud">Use my account’s lists</button>
+              <button type="button" class="btn" id="account-use-local">Use this device’s lists</button>
+            </div>
+          </div>
+          <button type="button" class="btn" id="account-signout">Sign out</button>
+        </div>
+        <p class="small" id="account-status" role="status"></p>
+    </div>
+  </dialog>
 
   <!-- ── Lists editor ───────────────────────────────────────── -->
   <dialog class="sheet" id="lists-dialog" aria-labelledby="lists-title">
@@ -352,36 +388,6 @@
           <button type="button" data-theme="light">Light</button>
           <button type="button" data-theme="dark">Dark</button>
         </div>
-      </fieldset>
-      <fieldset id="account-box">
-        <legend>Account</legend>
-        <div id="account-out">
-          <p class="muted small">Optional. Sign in to save your lists and use them on your other devices. Lists (including pupils’ names) are then stored online with Google Firebase.</p>
-          <button type="button" class="btn account-google" id="account-google" disabled>Continue with Google</button>
-          <form id="account-form" novalidate>
-            <label class="field"><span>Email</span>
-              <input type="email" id="account-email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
-            <label class="field"><span>Password</span>
-              <input type="password" id="account-password" autocomplete="current-password"></label>
-            <div class="row">
-              <button type="submit" class="btn" disabled>Sign in</button>
-              <button type="button" class="btn" id="account-create" disabled>Create account</button>
-              <button type="button" class="btn-link" id="account-reset" disabled>Forgot password?</button>
-            </div>
-          </form>
-        </div>
-        <div id="account-in" hidden>
-          <p>Signed in as <strong id="account-who"></strong></p>
-          <div id="account-choose" hidden>
-            <p><strong>This device and your account have different lists.</strong> Which do you want to keep? The other copy is replaced. (Save a backup file first if unsure.)</p>
-            <div class="row">
-              <button type="button" class="btn" id="account-use-cloud">Use my account’s lists</button>
-              <button type="button" class="btn" id="account-use-local">Use this device’s lists</button>
-            </div>
-          </div>
-          <button type="button" class="btn" id="account-signout">Sign out</button>
-        </div>
-        <p class="small" id="account-status" role="status"></p>
       </fieldset>
       <fieldset>
         <legend>Backup</legend>
