@@ -638,8 +638,8 @@ legend { padding: 0 .4em; font-weight: 900; text-transform: uppercase; letter-sp
   width: 40px;
   height: 40px;
   background: var(--brand-mark, var(--text));
-  -webkit-mask: url("../icons/pinwheel.webp") center / contain no-repeat;
-  mask: url("../icons/pinwheel.webp") center / contain no-repeat;
+  -webkit-mask: url("../icons/blush-pinwheel.webp") center / contain no-repeat;
+  mask: url("../icons/blush-pinwheel.webp") center / contain no-repeat;
 }
 .btn-icon { min-width: 48px; padding: .4em; display: inline-grid; place-items: center; }
 .btn-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -804,7 +804,7 @@ html[data-view="teacher"] body:not(.two-pickers) .picker > .picker-head { order:
   html[data-view="present"] .brand-mark { width: 28px; height: 28px; }
 }
 
-/* ── Pieces only the Blush look shows (css/blush.css turns them on) ── */
+/* ── Pieces css/theme.css turns on where they belong ── */
 .whos-next,
 .picker-summary,
 .stage-foot,

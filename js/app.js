@@ -14,7 +14,7 @@ import { confettiBurst } from './confetti.js';
 import * as rules from './rules.js';
 
 /** Shown at the bottom of the page. Bump with CACHE_VERSION in sw.js on every release. */
-export const APP_VERSION = '13';
+export const APP_VERSION = '14';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -238,15 +238,17 @@ function syncPicker(p) {
     p.emptyBtn.textContent = 'Reset list';
   }
 
-  p.count.textContent = list.removePicked
+  const takenOut = !!(list.out && list.out.length);
+  p.el.classList.toggle('has-out', takenOut);
+  p.count.textContent = list.removePicked || takenOut
     ? `${items.length} of ${list.items.length} left`
     : plural(list.items.length, 'item');
-  p.resetBtn.hidden = !(list.removePicked && list.picked.length) || allPicked;
+  p.resetBtn.hidden = !((list.removePicked && list.picked.length) || takenOut) || allPicked;
   p.hint.textContent = (!showEmpty && p.instance.hint) || '';
   p.hint.hidden = !p.hint.textContent || p.editing;
   // Blush teacher view: list name, count and the names, with an Edit link
   p.summaryName.textContent = list.name;
-  p.summaryCount.textContent = list.removePicked
+  p.summaryCount.textContent = list.removePicked || takenOut
     ? `(${items.length} of ${list.items.length} left)`
     : `(${list.items.length})`;
   p.summaryItems.textContent = list.items.length ? list.items.join(', ') : 'No items yet.';
@@ -306,6 +308,7 @@ function updateRulesNote() {
 
 function resetList(list) {
   list.picked = [];
+  list.out = [];
   save();
   pickers.forEach((p) => { p.holdRender = false; });
   syncAll();
@@ -401,7 +404,7 @@ async function spin(indices) {
   }
 
   // Reduced motion (a device setting): a short spin, straight to the result.
-  const duration = reduceMotion.matches ? 600 : pickDuration();
+  const duration = reduceMotion.matches ? Math.min(600, pickDuration()) : pickDuration();
   if (moving.length) await Promise.all(moving.map(({ p, idx }) => p.instance.spin(idx, duration)));
 
   // 3. Record the results
@@ -439,6 +442,7 @@ const overlay = $('#result-overlay');
 const resultOpen = () => !overlay.hidden;
 let focusBeforeResult = null;
 
+let removable = [];
 function showResult(plans) {
   const body = $('#result-body');
   body.replaceChildren();
@@ -472,6 +476,11 @@ function showResult(plans) {
     body.appendChild(box);
   });
 
+  // "Remove & spin again": only when it would change something and leaves
+  // at least one item. Lists that already remove picked names don't need it.
+  removable = plans.filter(({ list, blank }) => !blank && !list.removePicked && store.remainingItems(list).length > 1);
+  $('#result-remove').hidden = !removable.length;
+
   focusBeforeResult = document.activeElement;
   overlay.hidden = false;
   const card = $('.result-card', overlay);
@@ -492,6 +501,12 @@ function closeResult() {
 
 $('#result-close').addEventListener('click', closeResult);
 $('#result-again').addEventListener('click', () => { closeResult(); spin(lastSpin); });
+$('#result-remove').addEventListener('click', () => {
+  for (const { list, item } of removable) list.out = [...(list.out || []), item];
+  save();
+  closeResult();
+  spin(lastSpin);
+});
 overlay.addEventListener('click', (e) => { if (e.target === overlay) closeResult(); });
 
 /* ════════════════════════════════════════════════════════════════════
@@ -999,9 +1014,8 @@ $('#backup-file').addEventListener('change', async (e) => {
 
 /** The wheel and roller draw text themselves, so redraw once the look's font has loaded. */
 function loadSkinFont() {
-  const face = { blush: '800 24px "Fraunces Soft"', graphite: 'italic 800 24px Archivo', signature: 'italic 800 24px Archivo', clay: '600 24px Fredoka' }[state.skin];
-  if (face && document.fonts && document.fonts.load) {
-    document.fonts.load(face).then(redrawPickers).catch(() => {});
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('800 24px "Fraunces Soft"').then(redrawPickers).catch(() => {});
   }
 }
 
@@ -1021,7 +1035,7 @@ function applyTheme() {
   else root.dataset.theme = state.theme;
   const dark = state.theme === 'dark'
     || (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const bar = { blush: ['#1E0815', '#EFD9E9'], graphite: ['#141414', '#292929'], signature: ['#120512', '#2B0B2B'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
+  const bar = { blush: ['#1E0815', '#EFD9E9'], graphite: ['#171717', '#F7F3EB'], signature: ['#1C081B', '#F0DDBB'], clay: ['#2A1D1A', '#FBEFE3'], sporty: ['#0B1120', '#EEF2F7'] }[state.skin];
   $('meta[name="theme-color"]').content = dark ? bar[0] : bar[1];
 }
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -1105,7 +1119,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === ' ' || e.code === 'Space') {
     // A button reached with the keyboard (Tab) keeps its own space bar action.
     // After a tap or click, space still spins.
-    const ownButton = tag === 'BUTTON' && navByKeys && !t.matches('.spin-btn, #spin-both, #result-close, #result-again');
+    const ownButton = tag === 'BUTTON' && navByKeys && !t.matches('.spin-btn, #spin-both, #result-close, #result-again, #result-remove');
     if (ownButton && !resultOpen()) return;
     e.preventDefault();
     if (e.repeat) return;

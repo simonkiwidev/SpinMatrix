@@ -48,10 +48,7 @@
   <meta name="apple-mobile-web-app-title" content="Spin Matrix">
   <link rel="preload" href="fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/clay.css">
-  <link rel="stylesheet" href="css/signature.css">
-  <link rel="stylesheet" href="css/graphite.css">
-  <link rel="stylesheet" href="css/blush.css">
+  <link rel="stylesheet" href="css/theme.css">
   <script>
     // Apply the saved look and view before the page draws, so it doesn't
     // flash. (Same rules as js/store.js.)
@@ -194,6 +191,7 @@
       <div class="result-actions">
         <button type="button" class="btn btn-done" id="result-close">Done</button>
         <button type="button" class="btn btn-spin btn-again" id="result-again">Spin again</button>
+        <button type="button" class="btn btn-small btn-remove" id="result-remove" hidden>Remove &amp; spin again</button>
       </div>
     </div>
   </div>
@@ -284,14 +282,14 @@
           <div class="time-head">
             <label for="spin-seconds">Length</label>
             <span class="num-wrap">
-              <input type="number" class="num" id="spin-seconds-num" min="1" max="10" step="0.1"
+              <input type="number" class="num" id="spin-seconds-num" min="0.1" max="10" step="0.1"
                      inputmode="decimal" aria-label="Length in seconds, to a tenth">
               <span aria-hidden="true">s</span>
             </span>
           </div>
-          <input type="range" id="spin-seconds" min="1" max="10" step="0.5">
+          <input type="range" id="spin-seconds" min="0.1" max="10" step="0.1">
         </div>
-        <p class="muted small">Drag the slider, or type an exact time (1 to 10 seconds, e.g. 3.7).</p>
+        <p class="muted small">Drag the slider, or type an exact time (0.1 to 10 seconds, e.g. 3.7).</p>
         <div class="row presets" role="group" aria-label="Spin time presets">
           <button type="button" class="btn btn-small" data-seconds="2">2 s</button>
           <button type="button" class="btn btn-small" data-seconds="4">4 s</button>
@@ -307,23 +305,23 @@
           <div class="time-head">
             <label for="spin-min">Shortest</label>
             <span class="num-wrap">
-              <input type="number" class="num" id="spin-min-num" min="1" max="10" step="0.1"
+              <input type="number" class="num" id="spin-min-num" min="0.1" max="10" step="0.1"
                      inputmode="decimal" aria-label="Shortest in seconds, to a tenth">
               <span aria-hidden="true">s</span>
             </span>
           </div>
-          <input type="range" id="spin-min" min="1" max="10" step="0.5">
+          <input type="range" id="spin-min" min="0.1" max="10" step="0.1">
         </div>
           <div class="time-field">
           <div class="time-head">
             <label for="spin-max">Longest</label>
             <span class="num-wrap">
-              <input type="number" class="num" id="spin-max-num" min="1" max="10" step="0.1"
+              <input type="number" class="num" id="spin-max-num" min="0.1" max="10" step="0.1"
                      inputmode="decimal" aria-label="Longest in seconds, to a tenth">
               <span aria-hidden="true">s</span>
             </span>
           </div>
-          <input type="range" id="spin-max" min="1" max="10" step="0.5">
+          <input type="range" id="spin-max" min="0.1" max="10" step="0.1">
         </div>
         </div>
       </fieldset>
@@ -340,18 +338,26 @@
       </fieldset>
       <fieldset>
         <legend>Appearance</legend>
-        <div class="seg-toggle" role="group" aria-label="Look">
-          <button type="button" data-skin="blush">Blush</button>
-          <button type="button" data-skin="graphite">Graphite</button>
-          <button type="button" data-skin="signature">Plum</button>
-          <button type="button" data-skin="clay">Clay</button>
-          <button type="button" data-skin="sporty">Sporty</button>
+        <div class="skin-grid" role="group" aria-label="Look">
+          <button type="button" class="btn" data-skin="blush">Blush</button>
+          <button type="button" class="btn" data-skin="graphite">Graphite</button>
+          <button type="button" class="btn" data-skin="signature">Plum</button>
+          <button type="button" class="btn" data-skin="clay">Clay</button>
+          <button type="button" class="btn" data-skin="sporty">Sporty</button>
         </div>
-        <p class="muted small">Sporty is the extra high-contrast look.</p>
+        <p class="muted small">Looks change the colours only. Sporty is the extra high-contrast one.</p>
         <div class="seg-toggle" role="group" aria-label="Theme" id="theme-toggle">
           <button type="button" data-theme="auto">Auto</button>
           <button type="button" data-theme="light">Light</button>
           <button type="button" data-theme="dark">Dark</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Account</legend>
+        <p class="muted small">Sign-in isn’t connected to this app yet, so your lists are saved on this device only. Use Backup below to keep a copy.</p>
+        <div class="row">
+          <button type="button" class="btn" disabled>Continue with Google</button>
+          <button type="button" class="btn" disabled>Continue with email</button>
         </div>
       </fieldset>
       <fieldset>

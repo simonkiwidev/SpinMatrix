@@ -11,7 +11,7 @@
  *   lists: [{ id, name, items: [string], removePicked: bool, picked: [string] }],
  *   pickerCount: 1 | 2,
  *   pickers: [{ listId, style }, { listId, style }],
- *   spin: { seconds, random, min, max },     // seconds, 1 to 10
+ *   spin: { seconds, random, min, max },     // seconds, 0.1 to 10
  *   celebrate: bool, sound: bool, theme: 'auto' | 'light' | 'dark',
  *   skin: 'blush' | 'graphite' | 'signature' | 'clay' | 'sporty'   (the look), skinChosen: bool,
  *   view: 'present' | 'teacher'   (lesson view with just the picker, or all controls),
@@ -29,7 +29,7 @@ import { sanitizeRules } from './rules.js';
 const KEY = 'spinMatrix.v1';
 const HISTORY_KEY = 'spinMatrix.history';
 export const MAX_HISTORY = 50;
-export const MIN_SECONDS = 1;
+export const MIN_SECONDS = 0.1;
 export const MAX_SECONDS = 10;
 
 export function uid() {
@@ -37,7 +37,7 @@ export function uid() {
 }
 
 export function makeList(name, items = []) {
-  return { id: uid(), name, items, removePicked: false, picked: [] };
+  return { id: uid(), name, items, removePicked: false, picked: [], out: [] };
 }
 
 // The starter names (new installs). OLD_DEFAULT_NAMES were the first ones:
@@ -92,7 +92,8 @@ function sanitize(raw) {
       name: typeof l.name === 'string' && l.name.trim() ? l.name : 'Untitled list',
       items: Array.isArray(l.items) ? l.items.filter((s) => typeof s === 'string') : [],
       removePicked: !!l.removePicked,
-      picked: Array.isArray(l.picked) ? l.picked.filter((s) => typeof s === 'string') : []
+      picked: Array.isArray(l.picked) ? l.picked.filter((s) => typeof s === 'string') : [],
+      out: Array.isArray(l.out) ? l.out.filter((s) => typeof s === 'string') : []   // taken out until Reset
     })) : [];
   if (!lists.length) return d;
 
@@ -207,9 +208,12 @@ export function parseItems(text) {
  * one matching entry (so a name listed twice needs picking twice).
  */
 export function remainingItems(list) {
-  if (!list.removePicked || !list.picked.length) return list.items.slice();
+  // "picked" counts only when the list removes picked names; "out" (Remove &
+  // spin again) always counts. Both come back with Reset list.
+  const gone = [...(list.removePicked ? list.picked : []), ...(list.out || [])];
+  if (!gone.length) return list.items.slice();
   const counts = new Map();
-  for (const p of list.picked) counts.set(p, (counts.get(p) || 0) + 1);
+  for (const p of gone) counts.set(p, (counts.get(p) || 0) + 1);
   return list.items.filter((item) => {
     const c = counts.get(item);
     if (c) {
